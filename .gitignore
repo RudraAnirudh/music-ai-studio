@@ -1,0 +1,6 @@
+# Runtime data and private files: never commit or upload these.
+data/
+__pycache__/
+*.pyc
+.env
+*.tmp

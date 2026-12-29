@@ -1,0 +1,30 @@
+Real vocal example clips for the MUSIC-AI Studio
+=================================================
+
+Files in this folder:
+  vocadito_10.wav
+  vocadito_11.wav
+  vocadito_14.wav
+
+These three audio excerpts are copied unmodified from the vocadito dataset:
+
+  Title:   vocadito: A dataset of solo vocals with f0, note, and lyric annotations
+  Authors: Rachel Bittner, Katherine Pasalo, Juan Jose Bosch,
+           Gabriel Meseguer Brocal, and David Rubinstein (Spotify / IRCAM), 2021
+  Version: v3 (Zenodo record published 2021-10-11)
+  DOI:     10.5281/zenodo.5578807
+  URL:     https://zenodo.org/records/5578807
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+
+Changes: none. The WAV files are byte-for-byte copies of Audio/vocadito_10.wav,
+Audio/vocadito_11.wav, and Audio/vocadito_14.wav from vocadito.zip
+(MD5 of the archive: dea40fd18f14d899643c4ba221b33a46).
+
+Citation:
+  R. M. Bittner, K. Pasalo, J. J. Bosch, G. Meseguer-Brocal, and D. Rubinstein,
+  "vocadito: A dataset of solo vocals with f0, note, and lyric annotations,"
+  arXiv:2110.05580, 2021. Dataset: Zenodo, doi:10.5281/zenodo.5578807.
+
+Licence checked on Zenodo on 2026-12-29. The licence is also recorded in
+music-ai-website/licences_verified.json for the project licence gate.

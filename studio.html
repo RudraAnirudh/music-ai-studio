@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUSIC-AI Studio — Analyze, Recommend, Generate</title>
+  <meta name="description" content="Working MUSIC-AI studio: singing analysis with pitch tracking and DTW, mood-aware recommendations, and a symbolic music generator." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body class="studio-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="MUSIC-AI home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M5 20V12M10 24V8M15 27V5M20 22V10M25 18V14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text">MUSIC<span>–</span>AI</span>
+        <span class="studio-tag">Studio</span>
+      </a>
+      <nav class="studio-nav" aria-label="Studio sections">
+        <button class="studio-tab active" data-panel="panel-analyze" role="tab" aria-selected="true">Singing Analysis</button>
+        <button class="studio-tab" data-panel="panel-recommend" role="tab" aria-selected="false">Recommend</button>
+        <button class="studio-tab" data-panel="panel-generate" role="tab" aria-selected="false">Generate</button>
+        <button class="studio-tab" data-panel="panel-profile" role="tab" aria-selected="false">Profile</button>
+        <a class="btn btn-ghost btn-small studio-home" href="index.html">← Project site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <div class="container">
+      <div class="studio-banner">
+        <div>
+          <p class="eyebrow" style="margin-bottom:8px"><span class="dot"></span> Working prototype · M.Tech Major Project</p>
+          <h1>MUSIC-AI Studio</h1>
+          <p>Three linked tools on one profile: measure a take, get explained recommendations, and generate a symbolic backing track. The Python server runs every tool.</p>
+        </div>
+        <div id="statusBox" class="status-mini" aria-live="polite">Checking server status…</div>
+      </div>
+
+      <div class="honesty-note">
+        <strong>What is real here:</strong> the singing analysis runs a YIN pitch tracker, a quality gate, note segmentation, and DTW alignment on your WAV file; the recommender ranks a fictional 18-track descriptor catalog with transparent scoring; the generator composes MIDI and renders WAV with simple rules. <strong>Not implemented:</strong> trained CNN/LSTM/Transformer models, neural music generation, a licensed music catalog, and voice cloning (excluded by design). Interpretations are low-confidence hypotheses, not facts.
+      </div>
+
+      <!-- ══════════ ANALYZE ══════════ -->
+      <section class="studio-panel active" id="panel-analyze" role="tabpanel">
+        <div class="panel-head">
+          <h2>Singing analysis</h2>
+          <p>Upload a WAV recording. Add a reference WAV to compare pitch and timing with DTW. Use the synthetic demo take or a real vocal excerpt (vocadito, CC BY 4.0) to test the pipeline without a microphone.</p>
+        </div>
+
+        <div class="studio-grid">
+          <div class="studio-card">
+            <h3>1 · Input</h3>
+            <label class="file-drop" id="audioDrop">
+              <input type="file" id="audioFile" accept=".wav,audio/wav,audio/x-wav" />
+              <span class="file-drop-icon" aria-hidden="true">🎙</span>
+              <span class="file-drop-title" id="audioFileName">Choose or drop a WAV file (your take)</span>
+              <span class="file-drop-hint">16-bit or float WAV · up to 25 MB · mono or stereo</span>
+            </label>
+            <label class="file-drop file-drop-small" id="refDrop">
+              <input type="file" id="refFile" accept=".wav,audio/wav,audio/x-wav" />
+              <span class="file-drop-title" id="refFileName">Optional: reference WAV (melody or backing track)</span>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Tolerance: <strong id="tolValue">30</strong> cents</span>
+                <input type="range" id="tolerance" min="10" max="150" step="5" value="30" />
+              </label>
+            </div>
+            <label class="check-line">
+              <input type="checkbox" id="saveProfile" />
+              <span>Save estimated range to my profile (consent). You can delete it later.</span>
+            </label>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="analyzeBtn" type="button">Analyze take</button>
+              <button class="btn btn-ghost" id="demoBtn" type="button">Use demo take</button>
+            </div>
+            <div class="field-row" style="margin-top: 14px;">
+              <label class="field" for="vocalExample">
+                <span>Real vocal example (vocadito, CC BY 4.0)</span>
+                <select id="vocalExample">
+                  <option value="vocadito_10.wav">vocadito_10 · 9 s · English</option>
+                  <option value="vocadito_11.wav">vocadito_11 · 13 s · English</option>
+                  <option value="vocadito_14.wav">vocadito_14 · 12 s · English</option>
+                </select>
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-ghost" id="vocalBtn" type="button">Use real vocal example</button>
+              </div>
+            </div>
+            <p class="field-hint" id="analyzeHint">Tip: record with headphones if you sing over a backing track. Noisy rooms and clipping reduce confidence. Real vocal excerpts by Bittner et al. (2021), <a href="https://zenodo.org/records/5578807" target="_blank" rel="noopener">vocadito, DOI 10.5281/zenodo.5578807</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="/assets/audio/vocadito/ATTRIBUTION.txt" target="_blank" rel="noopener">Attribution</a>.</p>
+          </div>
+
+          <div class="studio-card" id="analyzeResult">
+            <h3>2 · Report</h3>
+            <div id="analyzeEmpty" class="empty-state">
+              <p><strong>No take analyzed yet.</strong></p>
+              <p>The report will show a <em>Measured</em> panel (numbers from your audio) and an <em>Interpretation</em> panel (cautious, low-confidence hypotheses you can agree or disagree with).</p>
+            </div>
+            <div id="analyzeError" class="error-box" hidden></div>
+            <div id="analyzeContent" hidden>
+              <div id="qualityBox"></div>
+              <div class="result-section">
+                <div class="result-head">
+                  <span class="pill pill-measured">Measured</span>
+                  <span class="result-sub" id="measuredMeta"></span>
+                </div>
+                <div class="measured-grid" id="measuredGrid"></div>
+                <div class="chart-wrap">
+                  <h4>Detected pitch contour (MIDI note vs. time)</h4>
+                  <div id="pitchChart" class="pitch-chart" aria-label="Pitch contour chart"></div>
+                  <p class="chart-legend"><span class="legend-dot legend-detected"></span> detected pitch · <span class="legend-dash"></span> detected notes are listed below</p>
+                </div>
+                <div id="notesWrap" class="notes-wrap"></div>
+                <div id="referenceWrap" hidden></div>
+              </div>
+              <div class="result-section">
+                <div class="result-head">
+                  <span class="pill pill-interp">Interpretation · lower confidence</span>
+                </div>
+                <ul class="interp-list" id="interpList"></ul>
+              </div>
+              <p class="provenance" id="analyzeProvenance"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ RECOMMEND ══════════ -->
+      <section class="studio-panel" id="panel-recommend" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Mood-aware recommendation</h2>
+          <p>Choose how you feel now and how you want to feel. The ranker uses valence and arousal, your saved taste feedback, optional vocal-range fit, diversity, and one exploratory slot.</p>
+        </div>
+
+        <div class="studio-card controls-card">
+          <div class="controls-grid">
+            <label class="field">
+              <span>I feel</span>
+              <select id="recCurrent">
+                <option value="tense">Tense</option>
+                <option value="sad">Sad</option>
+                <option value="tired">Tired</option>
+                <option value="calm">Calm</option>
+                <option value="happy">Happy</option>
+                <option value="restless">Restless</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>I want to</span>
+              <select id="recDesired">
+                <option value="unwind">Unwind</option>
+                <option value="focus">Focus</option>
+                <option value="lift">Lift my mood</option>
+                <option value="reflect">Reflect</option>
+                <option value="celebrate">Celebrate</option>
+                <option value="sleep">Sleep</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>List size</span>
+              <select id="recLimit">
+                <option value="4">4 tracks</option>
+                <option value="6" selected>6 tracks</option>
+                <option value="8">8 tracks</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Diversity: <strong id="divValue">0.30</strong></span>
+              <input type="range" id="recDiversity" min="0" max="1" step="0.05" value="0.3" />
+            </label>
+          </div>
+          <label class="check-line">
+            <input type="checkbox" id="recUseRange" />
+            <span id="recRangeText">Use my vocal range from the profile (no range saved yet)</span>
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="recBtn" type="button">Recommend tracks</button>
+          </div>
+        </div>
+
+        <div id="recError" class="error-box" hidden></div>
+        <div id="recMeta" class="rec-meta" hidden></div>
+        <ul id="recList" class="rec-list"></ul>
+        <p class="rec-foot" id="recFoot" hidden></p>
+      </section>
+
+      <!-- ══════════ GENERATE ══════════ -->
+      <section class="studio-panel" id="panel-generate" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Personalized generation</h2>
+          <p>Set your controls. The demo symbolic generator writes a short chord progression and melody, then renders WAV audio and a downloadable MIDI file. Every result carries an AI-generated label and its control summary.</p>
+        </div>
+
+        <div class="studio-grid studio-grid-wide">
+          <div class="studio-card">
+            <h3>Controls</h3>
+            <div class="controls-grid">
+              <label class="field">
+                <span>Mood</span>
+                <select id="genMood">
+                  <option value="warm">Warm</option>
+                  <option value="nostalgic">Nostalgic</option>
+                  <option value="calm">Calm</option>
+                  <option value="bright">Bright</option>
+                  <option value="energetic">Energetic</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Genre</span>
+                <select id="genGenre">
+                  <option value="light folk">Light folk</option>
+                  <option value="ambient">Ambient</option>
+                  <option value="pop">Pop</option>
+                  <option value="cinematic">Cinematic</option>
+                  <option value="lo-fi">Lo-fi</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Key</span>
+                <select id="genKey">
+                  <option>C</option><option>D</option><option>E</option><option>F</option><option>G</option>
+                  <option>A</option><option>B</option><option>F#</option><option>Bb</option><option>Eb</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tempo: <strong id="tempoValue">90</strong> BPM</span>
+                <input type="range" id="genTempo" min="50" max="160" step="2" value="90" />
+              </label>
+              <label class="field">
+                <span>Duration: <strong id="durValue">30</strong> s</span>
+                <input type="range" id="genDuration" min="15" max="60" step="5" value="30" />
+              </label>
+            </div>
+            <fieldset class="inst-fieldset">
+              <legend>Instruments</legend>
+              <label><input type="checkbox" value="guitar" checked /> Guitar</label>
+              <label><input type="checkbox" value="piano" checked /> Piano</label>
+              <label><input type="checkbox" value="strings" /> Strings</label>
+              <label><input type="checkbox" value="bass" checked /> Bass</label>
+              <label><input type="checkbox" value="drums" /> Drums</label>
+              <label><input type="checkbox" value="flute" /> Flute</label>
+              <label><input type="checkbox" value="synth" /> Synth</label>
+            </fieldset>
+            <label class="check-line">
+              <input type="checkbox" id="genUseRange" />
+              <span id="genRangeText">Fit melody to my vocal range (no range saved yet)</span>
+            </label>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="genBtn" type="button">Generate piece</button>
+              <button class="btn btn-ghost" id="genVariation" type="button" disabled>New variation</button>
+            </div>
+            <p class="field-hint">This is a rule-based symbolic baseline, not a neural generator. Use it as an honest placeholder for the proposed Music Transformer.</p>
+          </div>
+
+          <div class="studio-card">
+            <h3>Result</h3>
+            <div id="genError" class="error-box" hidden></div>
+            <div id="genEmpty" class="empty-state">
+              <p><strong>No piece generated yet.</strong></p>
+              <p>Set mood, genre, tempo, key, duration, and instruments. Then press “Generate piece”.</p>
+            </div>
+            <div id="genContent" hidden>
+              <div class="ai-label"><span class="pill pill-interp">AI-generated</span> <span id="genEngine"></span></div>
+              <audio id="genAudio" controls preload="metadata"></audio>
+              <div class="measured-grid" id="genControlsGrid"></div>
+              <div class="btn-row">
+                <a class="btn btn-ghost btn-small" id="genWavLink" download>Download WAV</a>
+                <a class="btn btn-ghost btn-small" id="genMidiLink" download>Download MIDI</a>
+              </div>
+              <div class="rating-row">
+                <span>Rate this piece:</span>
+                <div class="star-btns" id="genStars" role="group" aria-label="Rate generated piece">
+                  <button type="button" data-rating="1">1</button>
+                  <button type="button" data-rating="2">2</button>
+                  <button type="button" data-rating="3">3</button>
+                  <button type="button" data-rating="4">4</button>
+                  <button type="button" data-rating="5">5</button>
+                </div>
+                <span class="rating-note" id="genRatingNote"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ PROFILE ══════════ -->
+      <section class="studio-panel" id="panel-profile" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Your profile</h2>
+          <p>This profile is kept for this browser only, in its own file under <code>data/profiles/</code> on the server, and is removed after 30 days of inactivity. Inspect it, edit your consents, export it, or delete parts of it at any time.</p>
+        </div>
+        <div id="profileError" class="error-box" hidden></div>
+        <div class="studio-grid">
+          <div class="studio-card" id="profileVocal"></div>
+          <div class="studio-card" id="profileTaste"></div>
+          <div class="studio-card" id="profileConsents"></div>
+          <div class="studio-card" id="profileHistory"></div>
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-ghost btn-small" id="exportProfile" type="button">Export profile (JSON)</button>
+          <button class="btn btn-ghost btn-small" id="deleteVocal" type="button">Delete vocal range</button>
+          <button class="btn btn-ghost btn-small" id="deleteTaste" type="button">Reset taste and blocks</button>
+          <button class="btn btn-ghost btn-small" id="deleteHistory" type="button">Delete history</button>
+          <button class="btn btn-danger btn-small" id="deleteAll" type="button">Delete all data</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>MUSIC-AI functional prototype · M.Tech Major Project · Geethanjali College of Engineering and Technology (GCET) · Presented by Haripriya Dasaram (25R11D5801) · Guide: Dr. K Kamakshaiah</p>
+      <p class="footer-meta">No medical or grading claims. Voice recordings are analyzed in memory and are not saved unless you save your range to the profile. <a href="index.html" style="color:var(--violet)">Back to project site</a></p>
+    </div>
+  </footer>
+
+  <script src="studio.js"></script>
+</body>
+</html>

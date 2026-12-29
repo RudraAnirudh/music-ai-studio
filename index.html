@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUSIC-AI — Multimodal AI Framework for Singing Analysis, Music Recommendation & Generation</title>
+  <meta name="description" content="MUSIC-AI is a proposed multimodal AI framework for singing performance analysis, emotion-aware music recommendation, and personalized music generation." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="MUSIC-AI home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M5 20V12M10 24V8M15 27V5M20 22V10M25 18V14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text">MUSIC<span>–</span>AI</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="siteNav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#research">Research</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#journeys">Journeys</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#input-module">Input Module</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#documents">Documents</a>
+        <a class="nav-studio" href="studio.html">Launch Studio ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ───────────── HERO ───────────── -->
+    <section class="hero">
+      <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="dot"></span> M.Tech Major Project · Geethanjali College of Engineering and Technology (GCET)</p>
+          <h1>MUSIC<span class="grad">–</span>AI</h1>
+          <p class="hero-subtitle">An Intelligent Multimodal AI Framework for Singing Analysis, Emotion-Aware Music Recommendation, and Personalized Music Generation.</p>
+          <p class="hero-lead">Three capabilities, one shared user and music representation. The links between the modules are the product: singing analysis reveals range and weak spots, which then shape recommendations and generated backing tracks.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="studio.html">Open the working studio ↗</a>
+            <a class="btn btn-ghost" href="#capabilities">Explore the framework</a>
+            <a class="btn btn-ghost" href="assets/MUSIC-AI%20Concept%20and%20System-Design%20Proposal.pdf" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              Read the proposal
+            </a>
+          </div>
+          <p class="status-note"><strong>Status:</strong> draft for team decision. Every capability described here is a proposed design to validate, not a demonstrated result.</p>
+        </div>
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="pitch-card glass">
+            <div class="pitch-head">
+              <span class="pill pill-measured">Measured</span>
+              <span class="pitch-meta">Take 03 · 0:00–0:24</span>
+            </div>
+            <svg class="pitch-wave" viewBox="0 0 420 150" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#8b7bff"/>
+                  <stop offset="100%" stop-color="#ffb86b"/>
+                </linearGradient>
+              </defs>
+              <g stroke="rgba(255,255,255,.08)" stroke-width="1">
+                <line x1="0" y1="30" x2="420" y2="30"/><line x1="0" y1="60" x2="420" y2="60"/>
+                <line x1="0" y1="90" x2="420" y2="90"/><line x1="0" y1="120" x2="420" y2="120"/>
+              </g>
+              <path d="M0 96 C30 90 45 78 70 80 S105 66 130 72 S170 58 195 66 S235 84 260 92 S300 104 330 96 S380 84 420 88" fill="none" stroke="url(#waveGrad)" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M0 60 C30 56 45 48 70 50 S105 42 130 46 S170 38 195 44 S235 56 260 62 S300 70 330 64 S380 56 420 58" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+              <circle cx="195" cy="66" r="5" fill="#ffb86b"/>
+            </svg>
+            <div class="pitch-stats">
+              <div><span class="pitch-label">Notes 14–18</span><strong>≈40 cents flat</strong></div>
+              <div><span class="pitch-label">Entry at bar 9</span><strong>≈120 ms late</strong></div>
+              <div><span class="pitch-label">Range this take</span><strong>A3 – E5</strong></div>
+            </div>
+          </div>
+          <div class="interp-card glass">
+            <span class="pill pill-interp">Interpretation · lower confidence</span>
+            <p>“Phrasing may sound hesitant in the second verse.”</p>
+            <span class="interp-action">Disagree · that was intentional rubato</span>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <dl class="stat-strip reveal">
+          <div><dt>3</dt><dd>Proposed capabilities</dd></div>
+          <div><dt>1</dt><dd>Shared inspectable profile</dd></div>
+          <div><dt>3</dt><dd>Pitch trackers benchmarked</dd></div>
+          <div><dt>5</dt><dd>Roadmap stages</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ───────────── OVERVIEW ───────────── -->
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">01 · Overview</p>
+          <h2>Three tools, linked into one system</h2>
+          <p class="section-lead">MUSIC-AI helps people sing better, find music that fits how they want to feel, and create music shaped to their taste. If the links between the modules were removed, what remains is a pitch tracker, a playlist recommender, and a music generator.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="card-icon icon-violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </div>
+            <h3>Singing Analysis</h3>
+            <p>Compares a recorded performance with a reference. Reports measured pitch, timing, range, and dynamics with confidence, plus cautious interpretations clearly separated from measurements.</p>
+            <ul class="tick-list">
+              <li>F0 tracking in cents relative to the reference</li>
+              <li>Onset timing with Dynamic Time Warping</li>
+              <li>Vibrato, loudness, and timbre descriptors</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <h3>Emotion-Aware Recommendation</h3>
+            <p>Uses a user's stated current and desired mood, plus history, to rank tracks. Each result explains the real features that drove it and shows a coarse confidence indicator.</p>
+            <ul class="tick-list">
+              <li>Explicit mood outranks inferred cues</li>
+              <li>Two-stage retrieval and re-ranking</li>
+              <li>Exploration budget and diversity control</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7v10M4 10v4M16 7v10M20 10v4"/></svg>
+            </div>
+            <h3>Personalized Generation</h3>
+            <p>Creates short instrumental pieces, backing tracks, and variations from controls such as mood, genre, tempo, key, and instrumentation. Outputs carry an AI-generated label and editable MIDI where feasible.</p>
+            <ul class="tick-list">
+              <li>Symbolic-first for control and provenance</li>
+              <li>Transposed to the user's comfortable key</li>
+              <li>Lock sections, regenerate, edit MIDI</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="links-panel reveal">
+          <h3>The three links that make it one product</h3>
+          <div class="grid-3 links-grid">
+            <div class="link-item">
+              <span class="link-num">1</span>
+              <h4>Common music representation</h4>
+              <p>Audio embeddings, symbolic features (key, tempo, melody contour), and descriptors (mood, genre, instrumentation) are shared by analysis, retrieval, and generation.</p>
+            </div>
+            <div class="link-item">
+              <span class="link-num">2</span>
+              <h4>User-controlled profile</h4>
+              <p>Taste, vocal range, skill level, and feedback live in one inspectable profile that all three modules read and the user can edit or delete.</p>
+            </div>
+            <div class="link-item">
+              <span class="link-num">3</span>
+              <h4>Feedback loop between modules</h4>
+              <p>Analysis reveals range and weak spots, which constrain recommendations and generation. Ratings on recommendations and generated tracks feed back into the profile.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-card reveal">
+            <h3>Intended users</h3>
+            <ul class="dash-list">
+              <li><strong>Learners and hobbyist singers</strong> who want feedback between lessons.</li>
+              <li><strong>Voice teachers and choir leaders</strong> who want measurable observations to support their judgment.</li>
+              <li><strong>Everyday listeners</strong> who want mood-aware, explainable recommendations.</li>
+              <li><strong>Creators</strong> who want drafts, backing tracks, or variations guided by their preferences.</li>
+            </ul>
+          </div>
+          <div class="scope-card reveal">
+            <h3>Out of scope for v1</h3>
+            <ul class="cross-list">
+              <li>Medical, therapeutic, or mental-health diagnosis or treatment claims.</li>
+              <li>Replacing a human teacher or scoring for auditions and competitions.</li>
+              <li>Cloning or imitating a specific real person's voice.</li>
+              <li>Real-time duet or live-band accompaniment.</li>
+              <li>Full-length studio-quality song production.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── RESEARCH ───────────── -->
+    <section class="section section-alt" id="research">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">02 · Objectives and literature</p>
+          <h2>Why MUSIC-AI exists, and what came before</h2>
+          <p class="section-lead">Pitch trackers, recommenders, and generators are usually built as separate tools. Few link singing analysis, mood-aware recommendation, and generation through one shared representation and user profile. That gap motivates MUSIC-AI.</p>
+        </div>
+
+        <h3 class="sub-head reveal">Project objectives</h3>
+        <div class="objective-grid">
+          <div class="objective reveal"><span>1</span><p>Design an integrated multimodal AI framework for singing analysis, recommendation, and generation.</p></div>
+          <div class="objective reveal"><span>2</span><p>Compare a singing performance to a reference using pitch, onset detection, and DTW alignment.</p></div>
+          <div class="objective reveal"><span>3</span><p>Recommend music from stated mood, taste, and vocal range, with explanations and uncertainty.</p></div>
+          <div class="objective reveal"><span>4</span><p>Generate steerable music from mood, genre, tempo, and key controls.</p></div>
+          <div class="objective reveal"><span>5</span><p>Benchmark against ML and DL baselines using pitch error, DTW distance, Precision@K, and NDCG.</p></div>
+          <div class="objective reveal"><span>6</span><p>Keep one inspectable user profile with consent, privacy, and no voice cloning in v1.</p></div>
+        </div>
+
+        <div class="table-wrap lit-table reveal">
+          <table>
+            <caption>Literature survey</caption>
+            <thead>
+              <tr><th>Author / Year</th><th>Method</th><th>Key idea</th><th>Limitation</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Sakoe &amp; Chiba, 1978</strong></td><td>DTW</td><td>Dynamic-programming alignment of two time series.</td><td>Sensitive to noise; no musical meaning by itself.</td></tr>
+              <tr><td><strong>Mauch &amp; Dixon, 2014</strong></td><td>pYIN</td><td>Probabilistic F0 tracking with voicing estimation.</td><td>Monophonic only; no performance judgment.</td></tr>
+              <tr><td><strong>Kim et al., 2018</strong></td><td>CREPE</td><td>CNN pitch tracker on the raw waveform.</td><td>Monophonic only; pitch, not musical quality.</td></tr>
+              <tr><td><strong>van den Oord et al., 2013</strong></td><td>Deep content-based recommendation</td><td>Predicts latent factors from audio for cold start.</td><td>No emotion modeling or explanations.</td></tr>
+              <tr><td><strong>Huang et al., 2019</strong></td><td>Music Transformer</td><td>Relative self-attention for long symbolic music.</td><td>Little user-level or mood control.</td></tr>
+              <tr><td><strong>Copet et al., 2023</strong></td><td>MusicGen</td><td>Single-stage Transformer for text-conditioned audio.</td><td>Heavy compute; rights and control concerns.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note reveal">These are established works; citations must be verified before submission.</p>
+
+        <h3 class="sub-head reveal">Existing models and the common gap</h3>
+        <div class="grid-3">
+          <article class="card reveal">
+            <span class="cap-tag tag-violet">Group 1</span>
+            <h3>Signal processing and rules</h3>
+            <p>Pitch tracking, onset detection, and DTW with thresholds. Transparent and fast, but blind to style and subjective qualities.</p>
+          </article>
+          <article class="card reveal">
+            <span class="cap-tag tag-amber">Group 2</span>
+            <h3>Learned single-task models</h3>
+            <p>CNN, LSTM, and Transformer models for pitch, genre, emotion, or ranking. Strong on one task, isolated from the user and from each other.</p>
+          </article>
+          <article class="card reveal">
+            <span class="cap-tag tag-teal">Group 3</span>
+            <h3>Recommenders and generators</h3>
+            <p>Metadata and history recommenders and symbolic or audio generators. Personalized or creative, but rarely explainable or tied to the singer.</p>
+          </article>
+        </div>
+        <div class="gap-banner reveal">
+          <span class="gap-label">Common gap</span>
+          <p>Few systems feed singing-analysis results — range, key, and weak spots — into recommendation and generation through one explainable, user-controlled profile.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── CAPABILITIES ───────────── -->
+    <section class="section" id="capabilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">03 · Capability design</p>
+          <h2>What each module does — and how confident it should be</h2>
+          <p class="section-lead">Every output separates what was measured from what is interpretation. Confidence is shown, low-confidence parts are greyed out, and users can disagree.</p>
+        </div>
+
+        <div class="cap-block reveal">
+          <div class="cap-head">
+            <span class="cap-tag tag-violet">Module A</span>
+            <h3>Singing analysis</h3>
+            <p>Measurable observations use established techniques. Subjective interpretation is a cautious hypothesis, never a score of the person.</p>
+          </div>
+          <div class="cap-columns">
+            <div class="cap-col">
+              <h4>Measured observations</h4>
+              <ul class="tick-list">
+                <li><strong>Pitch:</strong> F0 tracking, reported in cents; note segmentation; vibrato rate and extent.</li>
+                <li><strong>Rhythm and timing:</strong> onset detection, beat tracking, alignment to the reference with DTW; offsets in milliseconds.</li>
+                <li><strong>Dynamics and timbre:</strong> loudness, spectral centroid, formant-related measures, harmonics-to-noise ratio, breathiness proxies.</li>
+                <li><strong>Range and tessitura:</strong> lowest and highest sustained notes, and where most singing time is spent.</li>
+                <li><strong>Lyrics (when available):</strong> forced alignment to audio, at lower confidence.</li>
+              </ul>
+            </div>
+            <div class="cap-col">
+              <h4>Interpretation (proposed, lower confidence)</h4>
+              <p>Expressiveness, emotional delivery, confidence, style authenticity, and technique judgments are not directly measurable. The system may offer cautious hypotheses derived from measurable cues and must label them as interpretation.</p>
+              <h4>Uncertainty and human-in-the-loop</h4>
+              <ul class="tick-list">
+                <li>Each measurement carries a confidence value; low-confidence segments are greyed out and not scored.</li>
+                <li>Teachers can review, edit, and annotate reports; user corrections are stored as labeled feedback.</li>
+                <li>Known failure cases are flagged: noisy rooms, backing-track bleed, whispering, heavy ornamentation, microtonal styles.</li>
+                <li>Default is feedback relative to the chosen reference with adjustable tolerance, not an absolute quality score.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="model-row">
+            <span class="model-chip"><em>Baseline</em> Signal processing + DTW + rule-based thresholds</span>
+            <span class="model-chip"><em>Learned</em> CNNs on Mel-spectrograms or chroma</span>
+            <span class="model-chip"><em>Temporal</em> LSTM / GRU / Transformer encoders</span>
+            <span class="model-chip"><em>Self-supervised</em> Audio embeddings fine-tuned on singing</span>
+          </div>
+        </div>
+
+        <div class="cap-block reveal">
+          <div class="cap-head">
+            <span class="cap-tag tag-amber">Module B</span>
+            <h3>Emotion-aware recommendation</h3>
+            <p>Current and desired mood are separate controls, represented as dimensions (such as valence and arousal) plus optional free-text tags.</p>
+          </div>
+          <div class="cap-columns">
+            <div class="cap-col">
+              <h4>Sources of emotional information, in order of trust</h4>
+              <ol class="rank-list">
+                <li><strong>The user's explicit statement</strong> — highest trust.</li>
+                <li><strong>In-app behavior</strong> — skips, replays, session choices; weak evidence.</li>
+                <li><strong>Optional inferred cues</strong> — voice or sensors; lowest trust, off by default, never shown as the person's true state.</li>
+              </ol>
+              <h4>Methods</h4>
+              <ul class="tick-list">
+                <li>Content-based filtering using track embeddings and descriptors compared with the taste vector and target mood.</li>
+                <li>Collaborative signals when enough opt-in data exists.</li>
+                <li>Two-stage ranking: embedding retrieval, then a ranker that includes mood, history, vocal-range fit, and diversity.</li>
+                <li>Personalized mood mapping learned gradually from feedback.</li>
+              </ul>
+            </div>
+            <div class="cap-col">
+              <h4>How uncertainty is handled</h4>
+              <ul class="tick-list">
+                <li>If mood input is ambiguous or signals disagree, the candidate set widens, confidence drops, and the system asks one clarifying question.</li>
+                <li>Explanations are generated from the features actually used in ranking — never invented rationales.</li>
+                <li>Every list reserves an exploration budget for unfamiliar but plausible items, always labeled.</li>
+                <li>Users can block artists or genres, reset the mood model, and correct (“this is not relaxing”).</li>
+              </ul>
+              <h4>Mood-aware care</h4>
+              <p>If a user repeatedly chooses sad moods and sad music, the system does not silently reinforce the pattern. It can surface balanced options and the desired-state control without diagnosing anything.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cap-block reveal">
+          <div class="cap-head">
+            <span class="cap-tag tag-teal">Module C</span>
+            <h3>Personalized music generation</h3>
+            <p>Controls include mood, genre, tempo, key/mode, duration, instrumentation, density, structure, optional lyric theme, optional vocal range, and a reference vibe interpreted through descriptors.</p>
+          </div>
+          <div class="cap-columns">
+            <div class="cap-col">
+              <h4>Recommended MVP approach: symbolic-first</h4>
+              <p>MIDI-like sequences generated by a Transformer-style model and rendered with openly licensed sample libraries. This route is controllable, editable, cheaper, and has a clearer provenance story than audio generation.</p>
+              <h4>Audio generation alternative</h4>
+              <p>Neural codec or diffusion models give higher realism, but control and rights management are harder and compute is heavy.</p>
+            </div>
+            <div class="cap-col">
+              <h4>How feedback shapes generation</h4>
+              <ul class="tick-list">
+                <li><strong>From analysis (opt-in):</strong> vocal range and comfortable keys constrain melody range and transposition; tempo comfort shapes exercises.</li>
+                <li><strong>From recommendation feedback:</strong> liked and skipped tracks become default control values; negative feedback adds exclusions.</li>
+                <li><strong>From generation feedback:</strong> ratings refine presets and are logged for evaluation, not folded into training without consent.</li>
+                <li><strong>Vocal output:</strong> v1 produces instrumentals and melody guides only; any sung output uses generic, non-identifiable voices.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="model-row">
+            <span class="model-chip"><em>Controls</em> Mood · Genre · Tempo · Key · Duration · Instruments</span>
+            <span class="model-chip"><em>Editing</em> Lock sections · Regenerate parts · Edit MIDI</span>
+            <span class="model-chip"><em>Disclosure</em> Every track carries an AI-generated notice</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── JOURNEYS ───────────── -->
+    <section class="section section-alt" id="journeys">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">04 · User journeys</p>
+          <h2>How it feels in use</h2>
+          <p class="section-lead">Three journeys show the modules working together. A fourth, voice use, is gated and not part of the MVP.</p>
+        </div>
+
+        <div class="journey-tabs reveal" role="tablist" aria-label="User journeys">
+          <button class="journey-tab active" role="tab" aria-selected="true" aria-controls="journey-a" id="tab-a" data-target="journey-a">
+            <span class="jt-tag">Journey A</span> Practice and improve
+          </button>
+          <button class="journey-tab" role="tab" aria-selected="false" aria-controls="journey-b" id="tab-b" data-target="journey-b">
+            <span class="jt-tag">Journey B</span> Mood-aware listening
+          </button>
+          <button class="journey-tab" role="tab" aria-selected="false" aria-controls="journey-c" id="tab-c" data-target="journey-c">
+            <span class="jt-tag">Journey C</span> Personalized generation
+          </button>
+          <button class="journey-tab" role="tab" aria-selected="false" aria-controls="journey-d" id="tab-d" data-target="journey-d">
+            <span class="jt-tag">Journey D</span> Voice use (gated)
+          </button>
+        </div>
+
+        <div class="journey-panel active reveal" id="journey-a" role="tabpanel" aria-labelledby="tab-a">
+          <div class="journey-steps">
+            <div class="step"><span>1</span><p><strong>Meera</strong>, a hobbyist, picks a song and records herself with headphones to reduce bleed from the backing track.</p></div>
+            <div class="step"><span>2</span><p>The system cleans the input, tracks pitch, detects note onsets, and aligns her performance to the reference.</p></div>
+            <div class="step"><span>3</span><p>She sees a <strong>Measured</strong> panel: “Notes 14–18 averaged about 40 cents flat; entry at bar 9 was late by roughly 120 ms; estimated range this take: A3–E5.” An <strong>Interpretation</strong> panel, labeled lower-confidence, says phrasing may sound hesitant in the second verse.</p></div>
+            <div class="step"><span>4</span><p>She flags the interpretation as wrong — “that was intentional rubato.” The system records the correction.</p></div>
+            <div class="step"><span>5</span><p>The system suggests two songs in her comfortable range with similar melodic difficulty, and offers a transposed backing track in her best key plus a short exercise targeting the flat passage.</p></div>
+          </div>
+        </div>
+
+        <div class="journey-panel reveal" id="journey-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+          <div class="journey-steps">
+            <div class="step"><span>1</span><p><strong>Arjun</strong> opens the app after a long day and chooses “I feel tense; I want to unwind” from a mood picker. Current and desired state are separate controls.</p></div>
+            <div class="step"><span>2</span><p>He opts out of inference from voice or device context. The system uses only his stated mood and listening history.</p></div>
+            <div class="step"><span>3</span><p>It returns ten tracks, each with a reason: “Slow tempo, low spectral brightness, and acoustic instrumentation, similar to tracks you saved when you chose ‘unwind’.” Confidence is coarse and a “Not what I meant” button is present.</p></div>
+            <div class="step"><span>4</span><p>He skips three high-energy tracks and taps “more variety.” The system widens the candidate pool and includes two tracks from genres he rarely plays, flagged as exploratory.</p></div>
+          </div>
+        </div>
+
+        <div class="journey-panel reveal" id="journey-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+          <div class="journey-steps">
+            <div class="step"><span>1</span><p><strong>Priya</strong> wants a 60-second instrumental piece for a family video. She sets mood (warm, nostalgic), genre (light folk), tempo (~90 BPM), instrumentation (acoustic guitar, soft strings), and no vocals.</p></div>
+            <div class="step"><span>2</span><p>The system generates three short candidates. Each lists its control settings and carries an AI-generated notice.</p></div>
+            <div class="step"><span>3</span><p>She picks one and asks for “brighter, with a slower intro.” The system produces a variation conditioned on the chosen candidate.</p></div>
+            <div class="step"><span>4</span><p>She rates the result, and the profile updates her generation presets. Her vocal range is used only if she enables “use my vocal range.”</p></div>
+          </div>
+        </div>
+
+        <div class="journey-panel reveal" id="journey-d" role="tabpanel" aria-labelledby="tab-d" hidden>
+          <div class="journey-steps">
+            <div class="step"><span>1</span><p>A user wants a demo melody sung in a synthetic voice similar to their own. This is not part of the MVP.</p></div>
+            <div class="step"><span>2</span><p>It requires explicit voiceprint consent, verification that the voice is theirs, watermarking, and revocation.</p></div>
+            <div class="step"><span>3</span><p>No voice cloning is allowed in the MVP. Requests to imitate named real people are blocked.</p></div>
+          </div>
+        </div>
+
+        <!-- Mood picker sample -->
+        <div class="mood-demo reveal" aria-live="polite">
+          <div class="mood-head">
+            <div>
+              <h3>Try the mood picker (illustrative sample)</h3>
+              <p>Choose a current mood and a desired mood to see how a recommendation could explain itself. This demo uses a small sample catalog in the page, not a live model.</p>
+            </div>
+            <span class="sample-badge">Demo · sample data</span>
+          </div>
+          <div class="mood-controls">
+            <label class="mood-field">
+              <span>I feel</span>
+              <select id="moodCurrent">
+                <option value="tense">Tense</option>
+                <option value="sad">Sad</option>
+                <option value="tired">Tired</option>
+                <option value="calm">Calm</option>
+                <option value="happy">Happy</option>
+              </select>
+            </label>
+            <label class="mood-field">
+              <span>I want to</span>
+              <select id="moodDesired">
+                <option value="unwind">Unwind</option>
+                <option value="focus">Focus</option>
+                <option value="lift">Lift my mood</option>
+                <option value="reflect">Reflect</option>
+                <option value="celebrate">Celebrate</option>
+              </select>
+            </label>
+            <button class="btn btn-primary btn-small" id="moodGo" type="button">Show tracks</button>
+          </div>
+          <ul class="mood-results" id="moodResults"></ul>
+          <p class="mood-foot">Recommendations are tendencies that vary by person, culture, and context. Mood is explicit input and can be corrected at any time.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── ARCHITECTURE ───────────── -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">05 · System architecture</p>
+          <h2>One gateway, three services, one shared layer</h2>
+          <p class="section-lead">Services communicate through versioned REST/gRPC-style endpoints and an event queue. Every result carries a model version and a provenance record.</p>
+        </div>
+
+        <div class="arch reveal">
+          <div class="arch-layer arch-client">
+            <span class="arch-label">Client · web / mobile</span>
+            <div class="arch-chips">
+              <span>Record</span><span>Mood picker</span><span>Controls</span><span>Explanations</span><span>Profile editor</span>
+            </div>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">HTTPS ↓</div>
+          <div class="arch-layer arch-gateway">
+            <span class="arch-label">API Gateway / Orchestrator</span>
+            <div class="arch-chips">
+              <span>Auth</span><span>Consent</span><span>Queue</span><span>Safety &amp; Policy</span><span>Audit</span>
+            </div>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">↓ ↓ ↓</div>
+          <div class="arch-services">
+            <div class="arch-service svc-violet"><h4>Singing Analysis</h4><p>Alignment, pitch/timing/technique estimates, confidence, feedback assembly.</p></div>
+            <div class="arch-service svc-amber"><h4>Emotion &amp; Recommendation</h4><p>Mood normalization, retrieval, re-ranking, diversity, explanations.</p></div>
+            <div class="arch-service svc-teal"><h4>Generation</h4><p>Conditioned generation, variation, postprocessing, watermarking, safety filters.</p></div>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">↓ shared</div>
+          <div class="arch-layer arch-shared">
+            <span class="arch-label">Shared layer · Feature Extraction + Embeddings</span>
+            <div class="arch-chips">
+              <span>Feature store</span><span>Vector index</span><span>Catalog &amp; Provenance</span><span>Spectral · Mel · Chroma</span>
+            </div>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">↓</div>
+          <div class="arch-layer arch-profile">
+            <span class="arch-label">User Profile</span>
+            <p>Inspectable · editable · deletable. Holds taste, vocal range, comfortable keys, skill level, and feedback history.</p>
+          </div>
+          <p class="arch-monitor"><span class="dot"></span> Evaluation &amp; Monitoring observes all services — offline benchmarks and online metrics.</p>
+        </div>
+
+        <h3 class="sub-head reveal">Proposed model</h3>
+        <div class="proposed reveal" aria-label="Proposed model flow">
+          <div class="prop-node"><span>Input</span><strong>Audio + Mood + User feedback</strong></div>
+          <div class="prop-arrow" aria-hidden="true">→</div>
+          <div class="prop-node prop-shared"><span>Shared layer</span><strong>Embeddings, features, and descriptors</strong></div>
+          <div class="prop-arrow" aria-hidden="true">→</div>
+          <div class="prop-node prop-modules"><span>Three modules</span><strong>Analyze · Recommend · Generate</strong></div>
+          <div class="prop-arrow" aria-hidden="true">→</div>
+          <div class="prop-node"><span>Output</span><strong>Reports, ranked lists, generated music</strong></div>
+        </div>
+        <div class="prop-profile reveal">
+          <div>
+            <strong>User profile · inspectable and opt-in</strong>
+            <span>Taste · Vocal range · Skill level · Feedback · Constraints</span>
+          </div>
+          <p>Feedback loop: ratings and corrections update the profile. Analysis, recommendation, and generation read the same descriptors and the same profile, and results return with confidence and explanations.</p>
+        </div>
+        <div class="advantage-row reveal">
+          <span class="model-chip"><em>Advantage</em> Shared representation</span>
+          <span class="model-chip"><em>Advantage</em> Vocal-range-aware recommendation and generation</span>
+          <span class="model-chip"><em>Advantage</em> Measured vs. Interpretation split</span>
+          <span class="model-chip"><em>Advantage</em> Explainable, consent-based profile</span>
+        </div>
+
+        <h3 class="sub-head reveal">Model components</h3>
+        <div class="components reveal">
+          <div class="component"><span class="comp-code">IN</span><div><h4>Inputs</h4><p>Singing audio, reference or score, current and desired mood, text prompts, and feedback. Sensitive inputs are opt-in.</p></div></div>
+          <div class="component"><span class="comp-code">FX</span><div><h4>Feature extraction</h4><p>Mel-spectrograms, chroma, F0 pitch, onsets, key, tempo, and learned audio embeddings in one shared descriptor schema.</p></div></div>
+          <div class="component"><span class="comp-code">AN</span><div><h4>Singing analysis</h4><p>DTW alignment to the reference; pitch error in cents, onset offset in ms, and vocal range; CNN, LSTM, and Transformer encoders against baselines.</p></div></div>
+          <div class="component"><span class="comp-code">RC</span><div><h4>Recommendation</h4><p>Embedding retrieval, then neural ranking on mood, history, and vocal-range fit, with diversity control and explanations.</p></div></div>
+          <div class="component"><span class="comp-code">GN</span><div><h4>Generation</h4><p>Symbolic Transformer generation from mood, genre, tempo, and key controls, rendered with licensed samples and labeled as AI-generated.</p></div></div>
+        </div>
+
+        <div class="grid-2 arch-details">
+          <div class="card reveal">
+            <h3>Data flow</h3>
+            <ul class="flow-list">
+              <li><span class="flow-tag">Audio</span> In → ingestion → features and embeddings → analysis (and optional profile update with permission).</li>
+              <li><span class="flow-tag">Mood</span> Mood + history → emotion service → recommendation → ranked list with explanations → feedback → profile.</li>
+              <li><span class="flow-tag">Controls</span> Controls + profile → generation → safety filter and watermark → candidates → feedback → profile.</li>
+              <li><span class="flow-tag">Cross-links</span> Analysis writes range and keys to the profile (opt-in); recommendation reads them as filters; generation reads them as conditioning.</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <h3>Core service contracts</h3>
+            <div class="code-block" aria-label="Conceptual interface definitions">
+<pre><code>AnalysisRequest(
+  audio_ref, reference_ref, options)
+
+AnalysisReport(
+  measurements[], interpretations[],
+  confidences[])
+
+MoodState(
+  stated, desired,
+  optional_inferred, uncertainty)
+
+RecRequest(
+  user_ref, mood_state, constraints)
+
+GenRequest(
+  controls, profile_scope, seed_ref)</code></pre>
+            </div>
+            <p class="card-note">Input and output types: audio, symbolic reference (score, MIDI), text, explicit mood, and user feedback. Contextual inputs are opt-in and off by default.</p>
+          </div>
+        </div>
+
+        <div class="service-grid reveal">
+          <div class="service-item"><h4>Audio ingestion</h4><p>Validation, format normalization, loudness checks, noise estimate, optional source separation.</p></div>
+          <div class="service-item"><h4>Feature extraction</h4><p>Spectral, pitch, rhythm, and embedding features; writes to the feature store.</p></div>
+          <div class="service-item"><h4>Catalog &amp; provenance</h4><p>Track metadata, embeddings, license status, source records for training and generated assets.</p></div>
+          <div class="service-item"><h4>Safety &amp; policy</h4><p>Content filters, voice-consent checks, rate limits, age gating, audit logging.</p></div>
+          <div class="service-item"><h4>Evaluation &amp; monitoring</h4><p>Offline benchmark runs, online metrics, drift and failure dashboards, review queues.</p></div>
+          <div class="service-item"><h4>User profile API</h4><p>Inspect, edit, export, and delete all stored preferences and vocal data.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── INPUT MODULE ───────────── -->
+    <section class="section section-alt" id="input-module">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">06 · Input module (provided code)</p>
+          <h2>The first stage is built: quality gate, pitch trackers, license gate, and benchmark</h2>
+          <p class="section-lead">The <code>musicai-input</code> package covers the input stage of the singing-analysis pipeline. It includes a reusable pytest-style unittest suite. The project README gives an honest status list.</p>
+        </div>
+
+        <div class="pipeline reveal" aria-label="Singing analysis input pipeline">
+          <div class="pipe-step"><span class="pipe-num">1</span><h4>Quality gate</h4><p>Checks length, silence, clipping, and signal-to-noise proxy before any analysis.</p></div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step"><span class="pipe-num">2</span><h4>Audio I/O</h4><p>Loads mono audio at 22.05 kHz with soundfile or a pure WAV fallback.</p></div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step"><span class="pipe-num">3</span><h4>Pitch tracking</h4><p>YIN baseline, pYIN via librosa, and CREPE via torchcrepe behind one interface.</p></div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step"><span class="pipe-num">4</span><h4>Metrics</h4><p>RPA, RCA, voicing recall and false alarm, overall accuracy, and bootstrap confidence intervals.</p></div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step"><span class="pipe-num">5</span><h4>Benchmark</h4><p>Runs trackers over a dataset and writes per-sample CSV plus a summary table with confidence intervals.</p></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <h3>Pitch trackers</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tracker</th><th>Method</th><th>Dependency</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>YIN</strong></td><td>Pure-numpy autocorrelation baseline</td><td>numpy</td></tr>
+                  <tr><td><strong>pYIN</strong></td><td>Probabilistic YIN</td><td>librosa (ISC)</td></tr>
+                  <tr><td><strong>CREPE</strong></td><td>Neural pitch tracker with silence gate</td><td>torchcrepe (MIT)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 class="mt">Evaluation metrics</h3>
+            <div class="metric-chips">
+              <span>RPA</span><span>RCA</span><span>Voicing recall</span><span>Voicing false alarm</span><span>Overall accuracy</span><span>Mean absolute cents</span>
+            </div>
+            <p class="card-note">Metrics follow the same definitions as <code>mir_eval.melody</code>. Confidence intervals use a 2,000-sample bootstrap over samples, not frames.</p>
+          </div>
+
+          <div class="card reveal">
+            <h3>License gate and dataset loaders</h3>
+            <p>Nothing loads unless its license is on the allow-list <em>and</em> a human has verified it. Verification records the evidence URL and date in a local audit file.</p>
+            <div class="licence-cols">
+              <div>
+                <h4 class="ok-title">Allow-list</h4>
+                <ul class="tick-list">
+                  <li>CC0-1.0, CC-BY-4.0, CC-BY-3.0</li>
+                  <li>MIT, BSD-2/3-Clause, Apache-2.0, ISC</li>
+                  <li>OWN-CONSENTED (own recordings with signed consent)</li>
+                </ul>
+                <h4 class="ok-title">Blocked by the registry</h4>
+                <ul class="cross-list">
+                  <li>MedleyDB, MUSDB18, MTG-Jamendo, M4Singer, OpenCpop, NUS-48E, MIR-1K</li>
+                  <li>aubio, Praat, Essentia, madmom, MERT, MusicGen weights</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Loaders</h4>
+                <ul class="tick-list">
+                  <li><strong>SyntheticDataset</strong> — offline test tones with exact F0 truth.</li>
+                  <li><strong>VocaditoDataset</strong> — via mirdata; not yet run against the real download.</li>
+                  <li><strong>FolderDataset</strong> — own recordings; rows without a consent ID are rejected.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="status-box">
+              <h4>Honest status</h4>
+              <p><strong>Tested offline:</strong> quality gate, metrics, license gate, consent check, YIN on synthetic audio. <strong>Real-audio report:</strong> 40 vocadito excerpts (CC BY 4.0) analyzed with the YIN baseline; against the vocadito F0 annotations YIN reached raw pitch accuracy 0.876 at ±50 cents (note F1 0.641 and 0.604 against the two annotators). Results are in <code>results/audio_experiment/</code> and <code>results/vocadito_accuracy/</code>. <strong>Not yet run:</strong> pYIN, CREPE, the vocadito loader via mirdata, and own recordings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── EVALUATION ───────────── -->
+    <section class="section" id="evaluation">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">07 · Evaluation plan</p>
+          <h2>What will be measured, and against which baselines</h2>
+          <p class="section-lead">All targets are decisions for the project team. None is claimed here. Results will be reported with confidence intervals and per-subgroup breakdowns.</p>
+        </div>
+
+        <div class="table-wrap eval-table reveal">
+          <table>
+            <thead>
+              <tr><th>Capability</th><th>Offline metrics</th><th>User-centered checks</th><th>Key trade-off</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Singing analysis</strong></td>
+                <td>Pitch error in cents vs. annotated ground truth; onset error in ms; voicing precision, recall, F1; DTW alignment accuracy; agreement with expert ratings.</td>
+                <td>Do teachers find reports accurate and useful? Do learners act on them? Does a controlled study show improvement?</td>
+                <td>Strict reference matching improves objectivity but penalizes stylistic freedom.</td>
+              </tr>
+              <tr>
+                <td><strong>Recommendation</strong></td>
+                <td>Precision@K, Recall@K, NDCG on time-split data; coverage, intra-list diversity, novelty, popularity-bias measures; mood-match calibration.</td>
+                <td>Satisfaction, perceived mood fit, usefulness of explanations, perceived control, trust.</td>
+                <td>Relevance vs. diversity; short-term engagement vs. long-term satisfaction.</td>
+              </tr>
+              <tr>
+                <td><strong>Generated music</strong></td>
+                <td>Constraint adherence (tempo, key, instrumentation), rhythmic consistency, key coherence, diversity across seeds, near-copy similarity checks.</td>
+                <td>Blind listening studies with musicians and non-musicians against baselines and human-made references.</td>
+                <td>Creativity vs. control vs. originality risk.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-4">
+          <div class="card reveal">
+            <h3>Usability</h3>
+            <p>Task completion, time to first useful result, error recovery, accessibility audits, standard usability questionnaire.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Safety</h3>
+            <p>Rate of unsafe outputs caught by filters; red-team tests such as impersonation and prompt abuse; incident response time.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Privacy</h3>
+            <p>Deletion completeness checks and access audits. Deletion propagates to derived features and per-user models.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Fairness</h3>
+            <p>Performance gaps across vocal types, genres, languages, and consented demographic groups, with stratified reporting.</p>
+          </div>
+        </div>
+
+        <div class="insight reveal">
+          <h3>Leakage and bias controls</h3>
+          <div class="grid-3">
+            <p><strong>Split by singer</strong>, so the same voice never appears in both train and test. Split by song family for analysis and generation.</p>
+            <p><strong>Time-based splits</strong> for recommendation (train on the past, test on the future) and user-level holdouts for cold start.</p>
+            <p><strong>Stratified evaluation</strong> by group, diverse annotators, and explicit statements of supported styles and languages.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── PRIVACY ───────────── -->
+    <section class="section section-alt" id="privacy">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">08 · Privacy, consent, and rights</p>
+          <h2>Voice data is personal. The design treats it that way.</h2>
+          <p class="section-lead">Sensitive inputs are opt-in, separately consented, individually revocable, and never required for core functions. Legal obligations differ by jurisdiction; the team will get legal advice before collecting data or launching.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card reveal">
+            <h3>Voice data and consent</h3>
+            <p>Collect only what a task needs. Encrypt in transit and at rest. Process-and-discard by default for analysis. Separate, granular, revocable consent for analysis, storage, model improvement, and voice synthesis — all off by default.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Impersonation and deepfakes</h3>
+            <p>No voice cloning in the MVP. Later, voiceprint consent, speaker verification, liveness checks, watermarking, provenance metadata, and blocking requests to imitate named real people.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Retention and deletion</h3>
+            <p>Retention limits per data type. One-click delete for recordings, features, and profile. Deletion propagates to derived features and per-user models, with documented backup handling.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Copyright and provenance</h3>
+            <p>Rights-cleared data only. A provenance registry records source, license, permitted uses, acquisition date, and removal obligations. No training on content with unclear rights.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Emotional vulnerability</h3>
+            <p>No diagnosis or therapeutic claims. Avoid amplifying negative spirals. Offer neutral options and the desired-state control. Free text that signals distress shows a plain pointer to professional support.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Transparency and accessibility</h3>
+            <p>Label AI-generated content, show confidence and limits, explain recommendations from real features, and publish a plain-language data-use summary. Screen-reader support, text equivalents, and adjustable contrast.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── ROADMAP ───────────── -->
+    <section class="section" id="roadmap">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">09 · Roadmap and MVP scope</p>
+          <h2>A narrow first version, then measured expansion</h2>
+          <p class="section-lead">Build one narrow end-to-end thread rather than three shallow tools. Each stage has exit criteria the team will define.</p>
+        </div>
+
+        <div class="timeline reveal">
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <span class="tl-stage">Stage 0</span>
+            <h3>Decisions, data, and licensing review</h3>
+            <p>Annotation guide and baselines. <strong>Exit:</strong> rights-cleared data plan approved.</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <span class="tl-stage">Stage 1</span>
+            <h3>MVP: closed pilot</h3>
+            <p>Singing analysis, lite recommendation, lite symbolic generation, profile page, and safety basics. Pilot with teachers and volunteer singers. <strong>Exit:</strong> pilot metrics and teacher feedback reviewed.</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <span class="tl-stage">Stage 2</span>
+            <h3>Stronger personalization</h3>
+            <p>Diversity controls, richer analysis (vibrato, phonetics), teacher dashboard. <strong>Exit:</strong> evaluation shows added value over baselines.</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <span class="tl-stage">Stage 3</span>
+            <h3>Higher-fidelity generation</h3>
+            <p>Optional opt-in contextual inputs and broader genres. <strong>Exit:</strong> safety review passed.</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <span class="tl-stage">Stage 4</span>
+            <h3>Research extensions</h3>
+            <p>Raga- and tala-conditioned generation and analysis with practitioner partners; consented voice features with full safeguards. <strong>Exit:</strong> ethics and rights review passed.</p>
+          </div>
+        </div>
+
+        <div class="grid-2 mvp-grid">
+          <div class="mvp-card mvp-yes reveal">
+            <h3>MVP includes (Stage 1)</h3>
+            <ul class="tick-list">
+              <li>Singing analysis: pitch, timing, and range.</li>
+              <li>Mood picker and lite recommender.</li>
+              <li>Symbolic backing tracks and profile page.</li>
+              <li>Consent, retention limits, and AI labels.</li>
+            </ul>
+          </div>
+          <div class="mvp-card mvp-no reveal">
+            <h3>Excluded from the MVP</h3>
+            <ul class="cross-list">
+              <li>Voice cloning and voice-based emotion.</li>
+              <li>Polyphonic analysis and live accompaniment.</li>
+              <li>Full-song audio generation.</li>
+              <li>Adults-only default; no voice cloning in v1.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <h3>Open questions for the team</h3>
+            <ul class="dash-list">
+              <li>Who is the primary user for v1: learners, teachers, or general listeners?</li>
+              <li>Which languages, genres, and vocal styles are in scope, and who will advise?</li>
+              <li>What licensed catalog or data sources are available, and under what terms?</li>
+              <li>Symbolic or audio generation for the first release?</li>
+              <li>Will subjective feedback ship in v1, or only measurements?</li>
+              <li>What retention periods and consent flows are acceptable to the sponsor?</li>
+              <li>Are minors in scope at any stage?</li>
+              <li>What target thresholds for accuracy, latency, and satisfaction are set before experiments?</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <h3>Decisions needed to proceed</h3>
+            <ol class="rank-list">
+              <li>Confirm the primary user and the supported genre and language scope.</li>
+              <li>Establish rights-cleared data and catalog sources and the provenance process.</li>
+              <li>Choose the MVP generation approach — symbolic is recommended.</li>
+              <li>Define evaluation targets and the annotation plan, including who annotates.</li>
+              <li>Approve the consent, retention, and no-voice-cloning policy for v1.</li>
+              <li>Recruit pilot participants and schedule a first listening study.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── DOCUMENTS & TEAM ───────────── -->
+    <section class="section section-alt" id="documents">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">10 · Project and documents</p>
+          <h2>Read the full proposal and framework</h2>
+        </div>
+
+        <div class="grid-2">
+          <article class="card doc-card reveal">
+            <span class="doc-type">PDF · 22 pages</span>
+            <h3>MUSIC-AI Concept and System-Design Proposal</h3>
+            <p>Executive summary, scope, user journeys, system architecture, capability design, data strategy, evaluation plan, privacy and rights, deployment, roadmap, and risks.</p>
+            <a class="btn btn-primary btn-small" href="assets/MUSIC-AI%20Concept%20and%20System-Design%20Proposal.pdf" target="_blank" rel="noopener">Open proposal</a>
+          </article>
+          <article class="card doc-card reveal">
+            <span class="doc-type">PDF · 1 page</span>
+            <h3>MUSIC-AI Framework</h3>
+            <p>Abstract covering Mel-spectrograms, chroma features, pitch extraction, onset detection, DTW, CNNs, LSTM, Transformers, content-based filtering, neural ranking, and generative AI components.</p>
+            <a class="btn btn-primary btn-small" href="assets/MUSIC-AI%20Framework.pdf" target="_blank" rel="noopener">Open framework</a>
+          </article>
+        </div>
+
+        <div class="team-card reveal">
+          <div>
+            <h3>Project team</h3>
+            <p class="team-title">M.Tech Major Project · Geethanjali College of Engineering and Technology (GCET)</p>
+          </div>
+          <div class="team-people">
+            <div class="person">
+              <span class="avatar" aria-hidden="true">HD</span>
+              <div><strong>Haripriya Dasaram</strong><span>Presented by · 25R11D5801</span></div>
+            </div>
+            <div class="person">
+              <span class="avatar" aria-hidden="true">KK</span>
+              <div><strong>Dr. K Kamakshaiah</strong><span>Guide</span></div>
+            </div>
+          </div>
+          <p class="team-note">Applications: music education, personalized entertainment, singing practice, digital music production, music retrieval, and AI-assisted composition.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── CTA ───────────── -->
+    <section class="cta">
+      <div class="container cta-inner reveal">
+        <h2>A realistic first version is narrow and honest.</h2>
+        <p>A singing-practice tool that reports measured pitch, timing, and range with confidence; a small mood-aware recommender driven by what users tell it; and a simple symbolic generator that adapts backing tracks to the user's key and taste.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#overview">Back to overview</a>
+          <a class="btn btn-ghost" href="assets/MUSIC-AI%20Framework.pdf" target="_blank" rel="noopener">Read the abstract</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M5 20V12M10 24V8M15 27V5M20 22V10M25 18V14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text">MUSIC<span>–</span>AI</span>
+      </div>
+      <p>Proposal site built from the MUSIC-AI concept proposal, framework abstract, and the provided <code>musicai-input</code> module. Status: draft for team decision. Nothing here claims a working end-to-end system.</p>
+      <p class="footer-meta">M.Tech Major Project · Geethanjali College of Engineering and Technology (GCET) · Presented by Haripriya Dasaram (25R11D5801) · Under the guidance of Dr. K Kamakshaiah</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MUSIC-AI — Multimodal AI Framework for Singing Analysis, Music Recommendation & Generation</title>
-  <meta name="description" content="MUSIC-AI is a proposed multimodal AI framework for singing performance analysis, emotion-aware music recommendation, and personalized music generation." />
+  <meta name="description" content="MUSIC-AI is a working prototype and framework for singing analysis, emotion-aware music recommendation, and symbolic music generation." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -56,7 +56,7 @@
               Read the proposal
             </a>
           </div>
-          <p class="status-note"><strong>Status:</strong> draft for team decision. Every capability described here is a proposed design to validate, not a demonstrated result.</p>
+          <p class="status-note"><strong>Status:</strong> working prototype. Singing analysis, mood-aware recommendation, and symbolic generation run in the Studio. Real-audio results exist for YIN pitch tracking on 40 vocadito excerpts (raw pitch accuracy 0.876 at ±50 cents). Trained models, a licensed catalog, and user studies are future work.</p>
         </div>
         <div class="hero-visual reveal" aria-hidden="true">
           <div class="pitch-card glass">
@@ -94,9 +94,9 @@
       </div>
       <div class="container">
         <dl class="stat-strip reveal">
-          <div><dt>3</dt><dd>Proposed capabilities</dd></div>
+          <div><dt>3</dt><dd>Linked prototype modules</dd></div>
           <div><dt>1</dt><dd>Shared inspectable profile</dd></div>
-          <div><dt>3</dt><dd>Pitch trackers benchmarked</dd></div>
+          <div><dt>40</dt><dd>Vocadito excerpts scored</dd></div>
           <div><dt>5</dt><dd>Roadmap stages</dd></div>
         </dl>
       </div>
@@ -110,6 +110,7 @@
           <h2>Three tools, linked into one system</h2>
           <p class="section-lead">MUSIC-AI helps people sing better, find music that fits how they want to feel, and create music shaped to their taste. If the links between the modules were removed, what remains is a pitch tracker, a playlist recommender, and a music generator.</p>
         </div>
+        <p class="table-note reveal"><strong>Built baseline:</strong> the current Studio has YIN pitch tracking, note segmentation, range and vibrato estimates, optional DTW reference comparison, a mood-aware recommender over a small fictional catalog, and a rule-based symbolic generator. Onset detection and trained models are planned.</p>
 
         <div class="grid-3">
           <article class="card reveal">
@@ -119,9 +120,9 @@
             <h3>Singing Analysis</h3>
             <p>Compares a recorded performance with a reference. Reports measured pitch, timing, range, and dynamics with confidence, plus cautious interpretations clearly separated from measurements.</p>
             <ul class="tick-list">
-              <li>F0 tracking in cents relative to the reference</li>
-              <li>Onset timing with Dynamic Time Warping</li>
-              <li>Vibrato, loudness, and timbre descriptors</li>
+              <li>YIN pitch tracking in cents, with flat and sharp notes</li>
+              <li>Optional DTW alignment to a reference</li>
+              <li>Range, tessitura, and vibrato estimates</li>
             </ul>
           </article>
           <article class="card reveal">
@@ -132,8 +133,8 @@
             <p>Uses a user's stated current and desired mood, plus history, to rank tracks. Each result explains the real features that drove it and shows a coarse confidence indicator.</p>
             <ul class="tick-list">
               <li>Explicit mood outranks inferred cues</li>
-              <li>Two-stage retrieval and re-ranking</li>
-              <li>Exploration budget and diversity control</li>
+              <li>Mood, taste, and vocal-range scoring</li>
+              <li>Diversity re-ranking and one exploratory slot</li>
             </ul>
           </article>
           <article class="card reveal">
@@ -143,9 +144,9 @@
             <h3>Personalized Generation</h3>
             <p>Creates short instrumental pieces, backing tracks, and variations from controls such as mood, genre, tempo, key, and instrumentation. Outputs carry an AI-generated label and editable MIDI where feasible.</p>
             <ul class="tick-list">
-              <li>Symbolic-first for control and provenance</li>
-              <li>Transposed to the user's comfortable key</li>
-              <li>Lock sections, regenerate, edit MIDI</li>
+              <li>Rule-based symbolic baseline</li>
+              <li>Optional vocal-range fit for the melody</li>
+              <li>WAV and MIDI downloads with a seed</li>
             </ul>
           </article>
         </div>
@@ -221,16 +222,16 @@
               <tr><th>Author / Year</th><th>Method</th><th>Key idea</th><th>Limitation</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>Sakoe &amp; Chiba, 1978</strong></td><td>DTW</td><td>Dynamic-programming alignment of two time series.</td><td>Sensitive to noise; no musical meaning by itself.</td></tr>
-              <tr><td><strong>Mauch &amp; Dixon, 2014</strong></td><td>pYIN</td><td>Probabilistic F0 tracking with voicing estimation.</td><td>Monophonic only; no performance judgment.</td></tr>
-              <tr><td><strong>Kim et al., 2018</strong></td><td>CREPE</td><td>CNN pitch tracker on the raw waveform.</td><td>Monophonic only; pitch, not musical quality.</td></tr>
-              <tr><td><strong>van den Oord et al., 2013</strong></td><td>Deep content-based recommendation</td><td>Predicts latent factors from audio for cold start.</td><td>No emotion modeling or explanations.</td></tr>
-              <tr><td><strong>Huang et al., 2019</strong></td><td>Music Transformer</td><td>Relative self-attention for long symbolic music.</td><td>Little user-level or mood control.</td></tr>
-              <tr><td><strong>Copet et al., 2023</strong></td><td>MusicGen</td><td>Single-stage Transformer for text-conditioned audio.</td><td>Heavy compute; rights and control concerns.</td></tr>
+              <tr><td><strong><a href="https://doi.org/10.1109/TASSP.1978.1163055" target="_blank" rel="noopener">Sakoe &amp; Chiba, 1978</a></strong></td><td>DTW</td><td>Dynamic-programming alignment of two time series.</td><td>Sensitive to noise; no musical meaning by itself.</td></tr>
+              <tr><td><strong><a href="https://doi.org/10.1109/ICASSP.2014.6853678" target="_blank" rel="noopener">Mauch &amp; Dixon, 2014</a></strong></td><td>pYIN</td><td>Probabilistic F0 tracking with voicing estimation.</td><td>Monophonic only; no performance judgment.</td></tr>
+              <tr><td><strong><a href="https://doi.org/10.1109/ICASSP.2018.8461329" target="_blank" rel="noopener">Kim et al., 2018</a></strong></td><td>CREPE</td><td>CNN pitch tracker on the raw waveform.</td><td>Monophonic only; pitch, not musical quality.</td></tr>
+              <tr><td><strong><a href="https://proceedings.neurips.cc/paper_files/paper/2013/hash/b3ba8f1bee1238a2f37603d90b58898d-Abstract.html" target="_blank" rel="noopener">van den Oord et al., 2013</a></strong></td><td>Deep content-based recommendation</td><td>Predicts latent factors from audio for cold start.</td><td>No emotion modeling or explanations.</td></tr>
+              <tr><td><strong><a href="https://arxiv.org/abs/1809.04281" target="_blank" rel="noopener">Huang et al., 2019</a></strong></td><td>Music Transformer</td><td>Relative self-attention for long symbolic music.</td><td>Little user-level or mood control.</td></tr>
+              <tr><td><strong><a href="https://arxiv.org/abs/2306.05284" target="_blank" rel="noopener">Copet et al., 2023</a></strong></td><td>MusicGen</td><td>Single-stage Transformer for text-conditioned audio.</td><td>Heavy compute; rights and control concerns.</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="table-note reveal">These are established works; citations must be verified before submission.</p>
+        <p class="table-note reveal">These are established works. Citations were checked on the publisher or proceedings pages on 29 December 2026. Click a year to open the paper or DOI.</p>
 
         <h3 class="sub-head reveal">Existing models and the common gap</h3>
         <div class="grid-3">
@@ -671,9 +672,9 @@ GenRequest(
     <section class="section" id="evaluation">
       <div class="container">
         <div class="section-head reveal">
-          <p class="kicker">07 · Evaluation plan</p>
-          <h2>What will be measured, and against which baselines</h2>
-          <p class="section-lead">All targets are decisions for the project team. None is claimed here. Results will be reported with confidence intervals and per-subgroup breakdowns.</p>
+          <p class="kicker">07 · Evaluation</p>
+          <h2>What is measured, and what comes next</h2>
+          <p class="section-lead">Baseline results exist for YIN pitch tracking on 40 vocadito excerpts (raw pitch accuracy 0.876 at ±50 cents) and for synthetic analysis, recommendation, and generation checks. Targets for learned models, a licensed catalog, and listening studies are still decisions for the project team. Reported results include confidence intervals where measured; per-subgroup breakdowns are still needed.</p>
         </div>
 
         <div class="table-wrap eval-table reveal">
@@ -927,7 +928,7 @@ GenRequest(
         </span>
         <span class="brand-text">MUSIC<span>–</span>AI</span>
       </div>
-      <p>Proposal site built from the MUSIC-AI concept proposal, framework abstract, and the provided <code>musicai-input</code> module. Status: draft for team decision. Nothing here claims a working end-to-end system.</p>
+      <p>Project site for the MUSIC-AI working prototype, built from the concept proposal, framework abstract, and the provided <code>musicai-input</code> module. The Studio implements a tested baseline. Real-audio results on 40 vocadito excerpts are in the paper draft. It is not a finished product or a published paper.</p>
       <p class="footer-meta">M.Tech Major Project · Geethanjali College of Engineering and Technology (GCET) · Presented by Haripriya Dasaram (25R11D5801) · Under the guidance of Dr. K Kamakshaiah</p>
     </div>
   </footer>

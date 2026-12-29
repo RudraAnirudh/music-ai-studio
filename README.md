@@ -207,7 +207,7 @@ Notes:
 Render runs the Python server for free (no card). Free instances have 512 MB RAM, 0.1 CPU, sleep after 15 minutes without visitors, and wake in about 1 minute. The free disk is temporary: profiles and generated files are lost on restart or redeploy. The upload copy is already ready (`../music-ai-website-release/` or `../music-ai-website-release.zip`); it has no `data/` folder, no recordings, and a `render.yaml` Blueprint file.
 
 1. Sign in at https://github.com (free account). Create a new **public** repository, for example `music-ai-studio`. Do not add a README, `.gitignore`, or licence from the GitHub template (the bundle has its own).
-2. Unzip `music-ai-website-release.zip`. Open the new repository and choose **Add file → Upload files**. Drag all files and folders **inside** the unzipped `music-ai-website-release` folder into the page (not the outer folder). The bundle has 35 files, below GitHub's 100-file browser limit. If the dot-files `.gitignore` and `.python-version` do not upload, the app still works; `render.yaml` sets the Python version. Click **Commit changes**.
+2. Unzip `music-ai-website-release.zip`. Open the new repository and choose **Add file → Upload files**. Drag all files and folders **inside** the unzipped `music-ai-website-release` folder into the page (not the outer folder). The bundle has 38 files, below GitHub's 100-file browser limit. If the dot-files `.gitignore` and `.python-version` do not upload, the app still works; `render.yaml` sets the Python version. Click **Commit changes**.
    - Alternative with Git: run `git init`, `git add .`, `git commit -m "MUSIC-AI release"`, `git branch -M main`, `git remote add origin https://github.com/<your-user>/music-ai-studio.git`, `git push -u origin main` from inside the unzipped folder.
 3. Sign in at https://dashboard.render.com with GitHub (the free plan needs no card).
 4. Click **New → Blueprint**, connect the `music-ai-studio` repository, and click **Apply**. Render reads `render.yaml`: free plan, Python 3.11.9, build `pip install -r requirements.txt`, start `python server.py`, health check `/api/status`.
@@ -222,5 +222,5 @@ Render runs the Python server for free (no card). Free instances have 512 MB RAM
 1. Read `paper/MUSIC-AI-paper-draft.md` — it has a checklist at the end.
 2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, and YIN accuracy against the vocadito annotations is in `results/vocadito_accuracy/` (RPA 0.876 at ±50 cents). Next: compare pYIN and CREPE against YIN, add per-singer splits, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
 3. Ask your guide (Dr. K Kamakshaiah) and the college for ethics/legal clearance for any voice recordings.
-4. Verify all citations on the original papers and follow the target venue's template.
+4. Citations in the paper draft were checked against publisher and proceedings pages on 29 December 2026. Add newer work if your guide recommends it, and follow the target venue's template.
 5. I can write and run code, but I cannot submit or publish the paper for you. Publication needs peer review.

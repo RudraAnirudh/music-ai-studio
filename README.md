@@ -15,6 +15,7 @@ Both pages use the "Midnight Ocean" colour theme, the note-and-ring logo (`favic
 | `theme.css` | "Midnight Ocean" colour palette for both pages: dark navy base with sky-blue, gold, mint, and coral accents; also sets dark browser controls for the audio player |
 | `favicon.svg` | Note-and-ring logo, used as the browser tab icon on both pages |
 | `LICENSES.md` | Short licence and attribution summary (project code, `musicai_input` MIT, vocadito CC BY 4.0) |
+| `USER-GUIDE.md` | Step-by-step user guide for the project website and the Studio |
 | `server.py` | Python server: static files + JSON API (no web framework needed); deploy-ready (reads `PORT`/`HOST`, per-browser profiles, output cleanup) |
 | `app_core/` | Analysis pipeline, recommender, symbolic generator |
 | `musicai_input/` | Provided input module copied from the ZIP (MIT): quality gate, trackers, metrics, licence gate, benchmark |
@@ -291,7 +292,7 @@ Notes:
 Render runs the Python server for free (no card). Free instances have 512 MB RAM, 0.1 CPU, sleep after 15 minutes without visitors, and wake in about 1 minute. The free disk is temporary: profiles and generated files are lost on restart or redeploy. The upload copy is already ready (`../music-ai-website-release/` or `../music-ai-website-release.zip`); it has no `data/` folder, no recordings, and a `render.yaml` Blueprint file.
 
 1. Sign in at https://github.com (free account). Create a new **public** repository, for example `music-ai-studio`. Do not add a README, `.gitignore`, or licence from the GitHub template (the bundle has its own).
-2. Unzip `music-ai-website-release.zip`. Open the new repository and choose **Add file → Upload files**. Drag all files and folders **inside** the unzipped `music-ai-website-release` folder into the page (not the outer folder). The bundle has 43 files, below GitHub's 100-file browser limit. If the dot-files `.gitignore` and `.python-version` do not upload, the app still works; `render.yaml` sets the Python version. Click **Commit changes**.
+2. Unzip `music-ai-website-release.zip`. Open the new repository and choose **Add file → Upload files**. Drag all files and folders **inside** the unzipped `music-ai-website-release` folder into the page (not the outer folder). The bundle has 44 files, below GitHub's 100-file browser limit. If the dot-files `.gitignore` and `.python-version` do not upload, the app still works; `render.yaml` sets the Python version. Click **Commit changes**.
    - Alternative with Git: run `git init`, `git add .`, `git commit -m "MUSIC-AI release"`, `git branch -M main`, `git remote add origin https://github.com/<your-user>/music-ai-studio.git`, `git push -u origin main` from inside the unzipped folder.
 3. Sign in at https://dashboard.render.com with GitHub (the free plan needs no card).
 4. Click **New → Blueprint**, connect the `music-ai-studio` repository, and click **Apply**. Render reads `render.yaml`: free plan, Python 3.11.9, build `pip install -r requirements.txt`, start `python server.py`, health check `/api/status`.

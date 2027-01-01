@@ -114,7 +114,7 @@ python scripts/run_audio_experiment.py --input data/vocadito/vocadito/Audio   # 
 python scripts/score_vocadito.py      # YIN accuracy vs vocadito F0 and note annotations
 python scripts/compare_trackers.py    # YIN, pYIN, CREPE on the same 40 excerpts, with splits (needs librosa, torch, torchcrepe in a separate environment; --from-json rebuilds the report without rerunning)
 python scripts/compare_trackers_synthetic.py  # YIN, pYIN, CREPE on the synthetic pitch data at five noise levels (same libraries)
-python scripts/tune_voicing_thresholds.py  # pYIN/CREPE voicing thresholds on a singer-level dev/test split (same libraries; --reuse-raw reuses cached raw outputs)
+python scripts/tune_voicing_thresholds.py  # pYIN/CREPE voicing thresholds on a singer-level dev/test split, plus repeated singer-level 5-fold cross-validation (20 repeats by default; same libraries; --reuse-raw reuses cached raw outputs)
 cd ../musicai-input/musicai-input && PYTHONPATH=src python -m unittest discover -s tests
 ```
 
@@ -219,7 +219,7 @@ Short reading: on clean and mildly noisy tones all three trackers are close, and
 
 ## Voicing-threshold tuning (pYIN, CREPE)
 
-`python scripts/tune_voicing_thresholds.py` tunes one voicing threshold per tracker on a singer-level dev/test split of the 40 vocadito excerpts: odd singer numbers (15 singers, 22 excerpts) are the dev split, and even singer numbers (14 singers, 18 excerpts) are the test split. No singer is in both splits. pYIN is voiced when `voiced_prob ≥ threshold` (default: HMM voiced flag); CREPE is voiced when the median-filtered periodicity is ≥ threshold (default 0.21; the −60 dBFS silence gate is unchanged). On the dev split only, the script selects the threshold with the highest mean overall accuracy. Output is in `results/tracker_tuning/report.md` and `report.json`; it is kept in the project folder, not in this release bundle.
+`python scripts/tune_voicing_thresholds.py` tunes one voicing threshold per tracker on a singer-level dev/test split of the 40 vocadito excerpts: odd singer numbers (15 singers, 22 excerpts) are the dev split, and even singer numbers (14 singers, 18 excerpts) are the test split. No singer is in both splits. pYIN is voiced when `voiced_prob ≥ threshold` (default: HMM voiced flag); CREPE is voiced when the median-filtered periodicity is ≥ threshold (default 0.21; the −60 dBFS silence gate is unchanged). On the dev split only, the script selects the threshold with the highest mean overall accuracy. It also runs repeated singer-level 5-fold cross-validation (20 repeats, seed 20270101): in each fold the threshold is selected on the other folds only, then scored on the held-out fold. Output is in `results/tracker_tuning/report.md` and `report.json`; it is kept in the project folder, not in this release bundle.
 
 Selected on dev: pYIN `voiced_prob ≥ 0.05`; CREPE `periodicity ≥ 0.69`. On the held-out test split (18 excerpts, 14 singers):
 
@@ -232,7 +232,7 @@ Selected on dev: pYIN `voiced_prob ≥ 0.05`; CREPE `periodicity ≥ 0.69`. On t
 
 Paired differences on the test split (tuned − default, 18 excerpts): voicing false alarm −0.295 [−0.363, −0.233] for pYIN and −0.228 [−0.269, −0.189] for CREPE; RPA −0.047 and −0.043; overall accuracy +0.064 [0.047, 0.081] and +0.046 [0.029, 0.062]. Tuned CREPE is above YIN on the test split for RPA (+0.084 [0.052, 0.120]) and overall accuracy (+0.048 [0.027, 0.072]); tuned pYIN stays below YIN on overall accuracy (−0.028 [−0.049, −0.004]).
 
-This is a small split (18 test excerpts from 14 singers) and the thresholds are fixed by one dev selection without cross-validation. The raw tracker outputs are cached in `results/tracker_tuning/raw/`; after the first run, add `--reuse-raw` to rebuild the report without running pYIN and CREPE again. The script needs the same extra packages (`librosa`, `torch`, `torchcrepe`) in a separate environment.
+Repeated cross-validation: across the 100 folds per tracker, the selected threshold is pYIN median 0.05 (range 0.04–0.06) and CREPE median 0.69 (range 0.66–0.69). Mean test metrics over the 20 repeats: pYIN tuned false alarm 0.198, overall accuracy 0.860 (default 0.482 and 0.789); CREPE tuned false alarm 0.113, overall accuracy 0.927 (default 0.338 and 0.876). The tuned setting had lower false alarm and higher overall accuracy in all 20 repeats for both trackers; RPA fell in every repeat (pYIN −0.037, CREPE −0.036). The data are still only 40 excerpts from 29 singers. The raw tracker outputs are cached in `results/tracker_tuning/raw/`; after the first run, add `--reuse-raw` to rebuild the report without running pYIN and CREPE again. The script needs the same extra packages (`librosa`, `torch`, `torchcrepe`) in a separate environment.
 
 ## Real-recording experiment (your own WAV files)
 
@@ -298,7 +298,7 @@ Render runs the Python server for free (no card). Free instances have 512 MB RAM
 ## Before you submit or publish
 
 1. Read `paper/MUSIC-AI-paper-draft.md` — it has a checklist at the end.
-2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). The synthetic three-tracker results are in `results/tracker_comparison_synthetic/`. Voicing-threshold tuning on a singer-level dev/test split is in `results/tracker_tuning/` (test false alarm 0.498 to 0.203 for pYIN, 0.332 to 0.104 for CREPE). Next: test the tuned thresholds on more singers, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
+2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). The synthetic three-tracker results are in `results/tracker_comparison_synthetic/`. Voicing-threshold tuning on a singer-level dev/test split is in `results/tracker_tuning/` (test false alarm 0.498 to 0.203 for pYIN, 0.332 to 0.104 for CREPE; repeated 5-fold cross-validation gave the same direction in all 20 repeats). Next: test the tuned thresholds on more singers, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
 3. Ask your guide (Dr. K Kamakshaiah) and the college for ethics/legal clearance for any voice recordings.
 4. Citations in the paper draft were checked against publisher and proceedings pages on 29 December 2026. Add newer work if your guide recommends it, and follow the target venue's template.
 5. I can write and run code, but I cannot submit or publish the paper for you. Publication needs peer review.

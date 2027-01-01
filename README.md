@@ -13,8 +13,8 @@ Presented by **Haripriya Dasaram** (25R11D5801) · Guide: **Dr. K Kamakshaiah**
 | `app_core/` | Analysis pipeline, recommender, symbolic generator |
 | `musicai_input/` | Provided input module copied from the ZIP (MIT): quality gate, trackers, metrics, licence gate, benchmark |
 | `assets/` | The two project PDFs |
-| `scripts/` | `smoke_test.py`, `api_test.py`, `run_experiments.py`, `run_audio_experiment.py`, `score_vocadito.py`, `make_test_takes.py`, `make_guide.py`, `convert_to_wav.py` |
-| `results/` | Experiment outputs used in the paper draft (synthetic checks, `audio_experiment/`, `vocadito_accuracy/`) |
+| `scripts/` | `smoke_test.py`, `api_test.py`, `run_experiments.py`, `run_audio_experiment.py`, `score_vocadito.py`, `compare_trackers.py`, `make_test_takes.py`, `make_guide.py`, `convert_to_wav.py` |
+| `results/` | Experiment outputs used in the paper draft (synthetic checks, `audio_experiment/`, `vocadito_accuracy/`, `tracker_comparison/`) |
 | `paper/MUSIC-AI-paper-draft.md` | Paper draft with real results, limitations, and a pre-submission checklist |
 | `data/` | Runtime data and recordings: per-browser profiles (`profiles/<id>.json`), generated WAV/MIDI outputs, test takes, own recordings (`recordings/`), and a local copy of vocadito (`vocadito/`); not served as source |
 | `requirements.txt` | Python packages needed by the server and scripts (`numpy`, `pandas`, `scipy`) |
@@ -97,7 +97,7 @@ To test without a microphone, open the Studio and press **Use demo take**.
 - Onset detection, timing-offset measurement, and teacher review/annotation tools.
 - Neural music generation (Music Transformer / audio models). The Studio uses a **rule-based symbolic composer** as an honest baseline.
 - Licensed music catalog and streaming. The recommender uses an **18-track fictional descriptor catalog**.
-- pYIN and CREPE live inference (provided in code, but `librosa`, `torch`, `torchcrepe` are not installed here).
+- Live pYIN and CREPE in the Studio. Both trackers were scored offline against vocadito (Section "Three-tracker comparison" below), but the server installs only `numpy`, `pandas`, and `scipy`; it does not install `librosa`, `torch`, or `torchcrepe`.
 - Voice cloning (excluded by design).
 - Precision@K / Recall@K / NDCG and listening studies (need a licensed catalog and users).
 - User accounts or login. Profiles use anonymous browser cookies. Rate limits are simple in-memory per-client counters, not account-based quotas or full abuse protection.
@@ -111,7 +111,8 @@ python scripts/smoke_test.py          # core modules (no server needed)
 python scripts/api_test.py            # HTTP API (server must be running)
 python scripts/run_experiments.py     # rewrites synthetic results/
 python scripts/run_audio_experiment.py --input data/vocadito/vocadito/Audio   # real-audio report (needs the vocadito copy)
-python scripts/score_vocadito.py      # accuracy vs vocadito F0 and note annotations
+python scripts/score_vocadito.py      # YIN accuracy vs vocadito F0 and note annotations
+python scripts/compare_trackers.py    # YIN, pYIN, CREPE on the same 40 excerpts, with splits (needs librosa, torch, torchcrepe in a separate environment; --from-json rebuilds the report without rerunning)
 cd ../musicai-input/musicai-input && PYTHONPATH=src python -m unittest discover -s tests
 ```
 
@@ -155,7 +156,49 @@ What is scored and how:
 
 Note totals: 2,403 detected segments; matched 1,451 of 2,237 reference notes for A1 and 1,266 of 1,876 for A2.
 
-How to read it: RPA 0.876 at ±50 cents is lower than the 0.985 on clean synthetic tones, as expected for real singing. RCA (0.887) is only slightly above RPA, so most remaining error is not octave folding. The frame mean absolute cents (29.3) is pulled up by 5 of 40 excerpts with large frame errors (median excerpt is 11.0 cents); matched-note errors are about 10–11 cents. These numbers are for YIN only. pYIN, CREPE, and the proposed neural models are not compared yet. RPA uses voiced reference frames only; voicing false alarm is over unvoiced reference frames.
+How to read it: RPA 0.876 at ±50 cents is lower than the 0.985 on clean synthetic tones, as expected for real singing. RCA (0.887) is only slightly above RPA, so most remaining error is not octave folding. The frame mean absolute cents (29.3) is pulled up by 5 of 40 excerpts with large frame errors (median excerpt is 11.0 cents); matched-note errors are about 10–11 cents. These YIN numbers match the YIN column of the three-tracker report below. RPA uses voiced reference frames only; voicing false alarm is over unvoiced reference frames.
+
+## Three-tracker comparison (YIN, pYIN, CREPE)
+
+`python scripts/compare_trackers.py` scores three trackers on the same 40 excerpts with the same metrics and matching rules as above:
+- **YIN baseline** (`YinTracker`: 65–1100 Hz, 10 ms hop, threshold 0.15).
+- **pYIN** via `librosa.pyin` (frame_length 2048, 10 ms hop, 65–1100 Hz, default thresholds, voiced flag; librosa 0.11.0).
+- **CREPE** full model via `torchcrepe` 0.0.24 (22,050 Hz input resampled to 16 kHz by torchcrepe, 10 ms hop, 65–1100 Hz, batch 512, Viterbi decoder; periodicity median filter 3, voiced when periodicity ≥ 0.21 and frame RMS ≥ −60 dBFS).
+
+This script needs `librosa`, `torch`, and `torchcrepe`. The author ran it in an isolated virtual environment (CPU only: numpy 1.23.4, pandas 2.0.2, scipy 1.9.3, librosa 0.11.0, torch 2.16.0+cpu, torchcrepe 0.0.24). The Studio server does not install these packages and still uses YIN only. Outputs are in `results/tracker_comparison/report.md` and `report.json`; they are kept in the project folder, not in this release bundle.
+
+| Measure | YIN | pYIN | CREPE |
+|---|---|---|---|
+| Raw pitch accuracy (RPA, ±50 cents) | 0.876 [0.852, 0.899] | 0.927 [0.915, 0.938] | 0.982 [0.978, 0.985] |
+| Raw chroma accuracy (RCA, ±50 cents) | 0.887 [0.865, 0.908] | 0.928 [0.916, 0.939] | 0.983 [0.980, 0.986] |
+| Voicing recall | 0.904 [0.882, 0.923] | 0.993 [0.990, 0.996] | 0.995 [0.993, 0.997] |
+| Voicing false alarm | 0.076 [0.059, 0.095] | 0.482 [0.448, 0.517] | 0.338 [0.293, 0.383] |
+| Overall accuracy | 0.893 [0.877, 0.908] | 0.790 [0.774, 0.805] | 0.877 [0.861, 0.892] |
+| Mean absolute cents (both voiced) | 29.3 [17.4, 45.1] | 17.6 [15.1, 21.3] | 12.6 [11.6, 14.3] |
+| Note precision / recall / F1 vs A1 | 0.629 / 0.662 / 0.641 | 0.697 / 0.633 / 0.660 | 0.564 / 0.715 / 0.626 |
+| Note precision / recall / F1 vs A2 | 0.550 / 0.683 / 0.604 | 0.600 / 0.642 / 0.616 | 0.467 / 0.694 / 0.553 |
+| Matched-note mean absolute cents (A1 / A2) | 10.9 / 9.6 | 10.5 / 9.5 | 12.8 / 12.1 |
+| Matched / reference notes, total (A1 / A2) | 1,451 / 2,237 and 1,266 / 1,876 | 1,364 / 2,237 and 1,170 / 1,876 | 1,572 / 2,237 and 1,289 / 1,876 |
+| Detected note segments | 2,403 | 1,978 | 2,886 |
+| Mean analysis time per excerpt (s, CPU) | 0.30 | 10.89 | 60.92 |
+
+Paired differences against YIN on the same 40 excerpts (mean [95% CI]): RPA +0.050 [0.032, 0.071] for pYIN and +0.106 [0.084, 0.129] for CREPE; voicing false alarm +0.405 [0.379, 0.433] for pYIN and +0.261 [0.228, 0.297] for CREPE; overall accuracy −0.104 [−0.122, −0.084] for pYIN and −0.017 [−0.037, 0.006] for CREPE. Only one note-level difference is clear: CREPE scores below YIN against annotator A2 (F1 −0.051 [−0.073, −0.025]).
+
+Short reading: pYIN and CREPE track pitch more accurately, but they mark almost every frame as voiced, so their voicing false alarms rise sharply. Without threshold tuning, YIN is the best-balanced choice for the Studio and the fastest.
+
+**Per-singer and per-language splits** (from `vocadito_metadata.csv`; same metrics, 95% bootstrap CI over the excerpts in the group): the report and `report.json` (`splits` key) give a split for each of the 29 singers and each language label. 21 singers have only one excerpt, so those groups show the value with no interval. Language groups as recorded: English 17, French 9, Tagalog 6, Catalan/Valencian 2, Mandarin 2, and one each for Spanish, French+English, Hawaiian+English, and `none`. RPA by language:
+
+| Language (excerpts) | YIN | pYIN | CREPE |
+|---|---|---|---|
+| English (17) | 0.891 [0.853, 0.924] | 0.919 [0.904, 0.934] | 0.982 [0.976, 0.987] |
+| French (9) | 0.886 [0.846, 0.921] | 0.926 [0.899, 0.947] | 0.979 [0.972, 0.985] |
+| Tagalog (6) | 0.827 [0.765, 0.893] | 0.941 [0.923, 0.958] | 0.985 [0.982, 0.988] |
+| Catalan/Valencian (2) | 0.891 [0.849, 0.934] | 0.911 [0.884, 0.937] | 0.975 [0.960, 0.990] |
+| Mandarin (2) | 0.899 [0.897, 0.901] | 0.952 [0.945, 0.959] | 0.992 [0.992, 0.993] |
+
+In every language group with at least two excerpts, and in all 8 multi-excerpt singer groups, CREPE has the highest RPA and pYIN has the highest voicing false-alarm rate. The groups are small, so singer effects cannot be separated from excerpt effects.
+
+Options: `--trackers yin,pyin,crepe`, `--workers`, `--limit N`, `--out`, `--metadata` (default `<input>/vocadito_metadata.csv`), and `--from-json PATH` (rebuild `report.md` and `report.json` from an existing `report.json`, which adds the splits without rerunning the trackers).
 
 ## Real-recording experiment (your own WAV files)
 
@@ -220,7 +263,7 @@ Render runs the Python server for free (no card). Free instances have 512 MB RAM
 ## Before you submit or publish
 
 1. Read `paper/MUSIC-AI-paper-draft.md` — it has a checklist at the end.
-2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, and YIN accuracy against the vocadito annotations is in `results/vocadito_accuracy/` (RPA 0.876 at ±50 cents). Next: compare pYIN and CREPE against YIN, add per-singer splits, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
+2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). Next: add pYIN and CREPE on synthetic audio, tune the voicing decisions on a dev/test split, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
 3. Ask your guide (Dr. K Kamakshaiah) and the college for ethics/legal clearance for any voice recordings.
 4. Citations in the paper draft were checked against publisher and proceedings pages on 29 December 2026. Add newer work if your guide recommends it, and follow the target venue's template.
 5. I can write and run code, but I cannot submit or publish the paper for you. Publication needs peer review.

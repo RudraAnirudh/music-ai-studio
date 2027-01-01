@@ -275,7 +275,8 @@ Notes:
 
 ## Public links and deploy bundles
 
-- **Public project site (static):** https://music-ai-enr0cu.freebuff.site/ — proposal, PDFs, three attributed vocadito clips, and a Studio overview page. The live Studio is not enabled on this static host.
+- **Public project site (static):** https://music-ai-enr0cu.freebuff.site/ — proposal, PDFs, three attributed vocadito clips, and a Studio overview page.
+- **Live Studio (Render, free):** https://music-ai-studio-9kkm.onrender.com/studio.html — the interactive Python Studio. The free host sleeps after 15 idle minutes; the first visit can take about one minute to wake.
 - **Python-host upload copy:** `../music-ai-website-release/` (and `../music-ai-website-release.zip`) — contains the site, Studio, server, `app_core/`, `musicai_input/`, `assets/`, `requirements.txt`, `Procfile`, `render.yaml`, `.python-version`, and `.gitignore`. It has no `data/`, recordings, profiles, consent forms, dataset copy, results, or paper draft.
 - For Render (free): upload the bundle to a GitHub repository, then use **New → Blueprint** with `render.yaml`. Full steps are in "Put the Studio online on Render (free)" below.
 
@@ -289,8 +290,8 @@ Render runs the Python server for free (no card). Free instances have 512 MB RAM
 3. Sign in at https://dashboard.render.com with GitHub (the free plan needs no card).
 4. Click **New → Blueprint**, connect the `music-ai-studio` repository, and click **Apply**. Render reads `render.yaml`: free plan, Python 3.11.9, build `pip install -r requirements.txt`, start `python server.py`, health check `/api/status`.
    - Manual set-up instead of Blueprint: **New → Web Service**, connect the repo, set Language to Python 3, Build Command `pip install -r requirements.txt`, Start Command `python server.py`, Instance Type **Free**, and add the environment variable `PYTHON_VERSION=3.11.9`. Leave `PORT` to Render.
-5. Wait 2–4 minutes for the build. Open the service URL shown by Render (for example `https://music-ai-studio.onrender.com`). The first visit after 15 idle minutes can take about 1 minute to wake.
-6. Check the live Studio: open `/studio.html`, press **Use demo take**, run Recommend and Generate, then check Profile delete. `GET /api/status` should return JSON with `"ok": true`.
+5. Wait 2–4 minutes for the build. Open the service URL shown by Render (the current service is `https://music-ai-studio-9kkm.onrender.com`). The first visit after 15 idle minutes can take about 1 minute to wake.
+6. Check the live Studio: open `/studio.html`, press **Use demo take**, run Recommend and Generate, then check Profile delete. `GET /api/status` should return JSON with `"ok": true`. To run the HTTP API test against the live server: `MUSICAI_TEST_URL=https://music-ai-studio-9kkm.onrender.com python scripts/api_test.py`. On a remote URL the test skips the expired-output cleanup check, because that check needs a shared local disk.
 7. Do not add a `data/` folder to the repository. Everything private (recordings, consent forms, profiles, outputs, the vocadito dataset copy) stays out of the release bundle. Keep `assets/audio/vocadito/ATTRIBUTION.txt` with the three public demo clips.
 8. The server has no login. Basic rate limits cover Analyze, Generate, and profile writes. Before sharing the link widely, review those limits and confirm with your guide and college that your name and roll number may be shown publicly. For persistent profiles, add a paid persistent disk later.
 

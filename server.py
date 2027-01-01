@@ -387,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
                         "trained CNN/LSTM/Transformer singing models",
                         "neural audio or symbolic (Music Transformer) generation",
                         "licensed music catalog streaming",
-                        "pYIN and CREPE live inference (scored offline on vocadito; the server installs only NumPy, pandas, and SciPy)",
+                        "pYIN and CREPE live inference (scored offline on vocadito and synthetic tones; the server installs only NumPy, pandas, and SciPy)",
                         "voice cloning (excluded by design)",
                     ],
                     "limitations": "Educational prototype. Outputs are not a substitute for a teacher and make no medical or grading claims.",

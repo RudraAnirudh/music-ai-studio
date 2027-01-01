@@ -13,8 +13,8 @@ Presented by **Haripriya Dasaram** (25R11D5801) · Guide: **Dr. K Kamakshaiah**
 | `app_core/` | Analysis pipeline, recommender, symbolic generator |
 | `musicai_input/` | Provided input module copied from the ZIP (MIT): quality gate, trackers, metrics, licence gate, benchmark |
 | `assets/` | The two project PDFs |
-| `scripts/` | `smoke_test.py`, `api_test.py`, `run_experiments.py`, `run_audio_experiment.py`, `score_vocadito.py`, `compare_trackers.py`, `make_test_takes.py`, `make_guide.py`, `convert_to_wav.py` |
-| `results/` | Experiment outputs used in the paper draft (synthetic checks, `audio_experiment/`, `vocadito_accuracy/`, `tracker_comparison/`) |
+| `scripts/` | `smoke_test.py`, `api_test.py`, `run_experiments.py`, `run_audio_experiment.py`, `score_vocadito.py`, `compare_trackers.py`, `compare_trackers_synthetic.py`, `make_test_takes.py`, `make_guide.py`, `convert_to_wav.py` |
+| `results/` | Experiment outputs used in the paper draft (synthetic checks, `audio_experiment/`, `vocadito_accuracy/`, `tracker_comparison/`, `tracker_comparison_synthetic/`) |
 | `paper/MUSIC-AI-paper-draft.md` | Paper draft with real results, limitations, and a pre-submission checklist |
 | `data/` | Runtime data and recordings: per-browser profiles (`profiles/<id>.json`), generated WAV/MIDI outputs, test takes, own recordings (`recordings/`), and a local copy of vocadito (`vocadito/`); not served as source |
 | `requirements.txt` | Python packages needed by the server and scripts (`numpy`, `pandas`, `scipy`) |
@@ -97,7 +97,7 @@ To test without a microphone, open the Studio and press **Use demo take**.
 - Onset detection, timing-offset measurement, and teacher review/annotation tools.
 - Neural music generation (Music Transformer / audio models). The Studio uses a **rule-based symbolic composer** as an honest baseline.
 - Licensed music catalog and streaming. The recommender uses an **18-track fictional descriptor catalog**.
-- Live pYIN and CREPE in the Studio. Both trackers were scored offline against vocadito (Section "Three-tracker comparison" below), but the server installs only `numpy`, `pandas`, and `scipy`; it does not install `librosa`, `torch`, or `torchcrepe`.
+- Live pYIN and CREPE in the Studio. Both trackers were scored offline against vocadito (Section "Three-tracker comparison" below) and on synthetic tones (Section "Synthetic pitch-benchmark comparison" below), but the server installs only `numpy`, `pandas`, and `scipy`; it does not install `librosa`, `torch`, or `torchcrepe`.
 - Voice cloning (excluded by design).
 - Precision@K / Recall@K / NDCG and listening studies (need a licensed catalog and users).
 - User accounts or login. Profiles use anonymous browser cookies. Rate limits are simple in-memory per-client counters, not account-based quotas or full abuse protection.
@@ -113,6 +113,7 @@ python scripts/run_experiments.py     # rewrites synthetic results/
 python scripts/run_audio_experiment.py --input data/vocadito/vocadito/Audio   # real-audio report (needs the vocadito copy)
 python scripts/score_vocadito.py      # YIN accuracy vs vocadito F0 and note annotations
 python scripts/compare_trackers.py    # YIN, pYIN, CREPE on the same 40 excerpts, with splits (needs librosa, torch, torchcrepe in a separate environment; --from-json rebuilds the report without rerunning)
+python scripts/compare_trackers_synthetic.py  # YIN, pYIN, CREPE on the synthetic pitch data at five noise levels (same libraries)
 cd ../musicai-input/musicai-input && PYTHONPATH=src python -m unittest discover -s tests
 ```
 
@@ -200,6 +201,21 @@ In every language group with at least two excerpts, and in all 8 multi-excerpt s
 
 Options: `--trackers yin,pyin,crepe`, `--workers`, `--limit N`, `--out`, `--metadata` (default `<input>/vocadito_metadata.csv`), and `--from-json PATH` (rebuild `report.md` and `report.json` from an existing `report.json`, which adds the splits without rerunning the trackers).
 
+## Synthetic pitch-benchmark comparison (YIN, pYIN, CREPE)
+
+`python scripts/compare_trackers_synthetic.py` scores the same three trackers on the SyntheticDataset pitch data: 20 tones (seed 0) in five conditions (clean, 30, 20, 10, and 5 dB SNR). Metrics and the ±50-cent tolerance are the same as above. Outputs are in `results/tracker_comparison_synthetic/report.md` and `report.json`; they are kept in the project folder, not in this release bundle. The script needs the same extra packages (`librosa`, `torch`, `torchcrepe`) in a separate environment.
+
+| Measure | YIN | pYIN | CREPE |
+|---|---|---|---|
+| Raw pitch accuracy (RPA, ±50 cents), clean → 5 dB | 0.985 / 0.982 / 0.975 / 0.938 / 0.008 | 1.000 / 1.000 / 1.000 / 1.000 / 0.999 | 1.000 / 1.000 / 1.000 / 1.000 / 0.999 |
+| Voicing false alarm, clean → 5 dB | 0.088 / 0.082 / 0.051 / 0.000 / 0.000 | 0.374 / 0.372 / 0.358 / 0.314 / 0.251 | 0.188 / 0.190 / 0.171 / 0.116 / 0.075 |
+| Overall accuracy, clean → 5 dB | 0.966 / 0.965 / 0.968 / 0.955 / 0.272 | 0.900 / 0.901 / 0.904 / 0.916 / 0.933 | 0.950 / 0.949 / 0.954 / 0.969 / 0.979 |
+| Real-time factor (YIN / pYIN / CREPE, about) | 0.02 | 0.57 | 3.0 |
+
+The report also gives 95% confidence intervals over the 20 samples, paired differences against YIN, and mean absolute cents. At 5 dB SNR, both pYIN and CREPE gain +0.992 RPA over YIN [0.989, 0.994]. The clean-condition YIN values match the benchmark table in `results/benchmark_yin_synthetic.*`.
+
+Short reading: on clean and mildly noisy tones all three trackers are close, and YIN is the fastest. YIN fails at 5 dB SNR, while pYIN and CREPE hold their raw pitch accuracy. pYIN and CREPE mark more unvoiced frames as voiced (higher false alarm). This is a plumbing check of the comparison code, not evidence about real singing.
+
 ## Real-recording experiment (your own WAV files)
 
 To record your own consented takes, follow the kit in `data/recordings/README.md`:
@@ -263,7 +279,7 @@ Render runs the Python server for free (no card). Free instances have 512 MB RAM
 ## Before you submit or publish
 
 1. Read `paper/MUSIC-AI-paper-draft.md` — it has a checklist at the end.
-2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). Next: add pYIN and CREPE on synthetic audio, tune the voicing decisions on a dev/test split, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
+2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). The synthetic three-tracker results are in `results/tracker_comparison_synthetic/`. Next: tune the voicing decisions on a dev/test split, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
 3. Ask your guide (Dr. K Kamakshaiah) and the college for ethics/legal clearance for any voice recordings.
 4. Citations in the paper draft were checked against publisher and proceedings pages on 29 December 2026. Add newer work if your guide recommends it, and follow the target venue's template.
 5. I can write and run code, but I cannot submit or publish the paper for you. Publication needs peer review.

@@ -1,0 +1,288 @@
+/* ───────────── MUSIC-AI 3D / motion layer (fx.css) ─────────────
+   Loaded after styles.css. Adds depth, motion, glass and glow.
+   Everything degrades safely when JS is off or motion is reduced. */
+
+html { background: var(--bg); }
+body { background: transparent; }
+.studio-body { background: transparent; }
+
+/* Fixed 3D music scene behind the transparent sections */
+#fxScene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+html.fx-on #fxScene { opacity: 1; }
+
+/* Aurora wash behind the scene */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 18% 22%, rgba(108, 92, 231, 0.22), transparent 68%),
+    radial-gradient(34% 38% at 84% 16%, rgba(255, 125, 172, 0.14), transparent 70%),
+    radial-gradient(42% 44% at 62% 88%, rgba(79, 209, 197, 0.12), transparent 72%);
+  animation: fxAurora 22s ease-in-out infinite alternate;
+}
+@keyframes fxAurora {
+  0%   { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+}
+
+/* Scroll progress bar */
+#fxProgress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fxp, 0));
+  background: linear-gradient(90deg, var(--violet), var(--pink), var(--amber), var(--teal));
+  box-shadow: 0 0 18px rgba(139, 123, 255, 0.7);
+  z-index: 80;
+  pointer-events: none;
+  transition: transform 0.08s linear;
+}
+
+/* Header: deeper glass */
+.site-header {
+  background: rgba(10, 9, 18, 0.66);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.brand-mark {
+  background: linear-gradient(135deg, #9c8dff, #5b8cff 55%, #4fd1c5);
+  box-shadow: 0 8px 24px rgba(108, 92, 231, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.brand:hover .brand-mark { transform: rotateY(180deg) scale(1.06); box-shadow: 0 10px 30px rgba(108, 92, 231, 0.75); }
+
+/* Nav links: sliding glow underline */
+.site-nav a:not(.nav-studio) { position: relative; }
+.site-nav a:not(.nav-studio)::after {
+  content: "";
+  position: absolute;
+  left: 11px; right: 11px; bottom: 4px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--violet), var(--teal));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+  opacity: 0.9;
+}
+.site-nav a:not(.nav-studio):hover::after,
+.site-nav a:not(.nav-studio):focus-visible::after { transform: scaleX(1); }
+.site-nav a.nav-studio {
+  background: linear-gradient(120deg, #7c6bff, #6c5ce7 45%, #5b8cff 70%, #7c6bff);
+  background-size: 220% 220%;
+  animation: fxGrad 7s ease infinite;
+}
+
+/* Hero: animated gradient title + 3D stage */
+.hero h1 .grad {
+  background: linear-gradient(120deg, #b3a7ff, #ffb86b 40%, #4fd1c5 68%, #b3a7ff);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fxGrad 9s ease infinite;
+}
+@keyframes fxGrad {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.hero h1 {
+  text-shadow: 0 0 60px rgba(139, 123, 255, 0.28);
+}
+.hero-inner { perspective: 1300px; }
+.hero-glow { transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hero-visual { transform-style: preserve-3d; will-change: transform; }
+
+/* Glass cards with depth and inner light */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(165deg, rgba(38, 33, 72, 0.72), rgba(16, 14, 30, 0.88));
+  border: 1px solid rgba(160, 150, 255, 0.26);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  box-shadow:
+    0 32px 70px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 0 60px rgba(108, 92, 231, 0.12);
+  transform-style: preserve-3d;
+}
+.pitch-card { animation: fxFloat 7.5s ease-in-out infinite; }
+.interp-card { animation: fxFloat 8.5s ease-in-out -3.5s infinite; }
+@keyframes fxFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -9px, 0); }
+}
+.pitch-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.07) 46%, transparent 60%);
+  background-size: 260% 100%;
+  animation: fxSheen 6.5s ease-in-out infinite;
+}
+@keyframes fxSheen {
+  0%, 55% { background-position: 140% 0; }
+  100%    { background-position: -60% 0; }
+}
+
+/* Stat strip: gradient numbers */
+.stat-strip dt {
+  background: linear-gradient(160deg, #ffffff, #b9adff 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Section headings glow */
+.section h2 { text-shadow: 0 0 44px rgba(139, 123, 255, 0.2); }
+.kicker { text-shadow: 0 0 18px rgba(139, 123, 255, 0.55); }
+
+/* 3D tilt cards (JS adds .fx-tilt; the class carries the look) */
+.fx-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, box-shadow 0.25s;
+  will-change: transform;
+}
+/* Keep the scroll reveal fade on cards that also tilt (fx.css loads after styles.css). */
+.reveal.fx-tilt {
+  transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s, box-shadow 0.25s;
+}
+.fx-tilt.fx-tilting,
+.reveal.fx-tilt.fx-tilting {
+  transition: transform 0.06s linear, border-color 0.25s, box-shadow 0.25s;
+}
+.fx-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    340px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(179, 167, 255, 0.22),
+    rgba(79, 209, 197, 0.08) 38%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+.fx-tilt:hover::after, .fx-tilt.fx-tilting::after { opacity: 1; }
+.fx-tilt:hover, .fx-tilt.fx-tilting {
+  border-color: rgba(139, 123, 255, 0.5);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(139, 123, 255, 0.22),
+    0 0 48px rgba(108, 92, 231, 0.24);
+}
+
+/* Cards, panels and tables: glassy depth base */
+.card, .scope-card, .cap-block, .links-panel, .journey-panel, .mood-demo,
+.arch, .insight, .objective, .gap-banner, .eval-table, .lit-table, .service-grid, .pipeline {
+  background-color: rgba(22, 19, 43, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.card, .scope-card { position: relative; overflow: hidden; }
+.card::before, .scope-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(179, 167, 255, 0.55), transparent);
+  opacity: 0.7;
+}
+.card-icon {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card:hover .card-icon { transform: translateZ(30px) rotate(-6deg) scale(1.08); }
+
+/* Section alt and footer keep solid base so the 3D scene stays behind the hero and open sections */
+.section-alt { background: rgba(16, 14, 28, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.site-footer { background: rgba(8, 7, 15, 0.92); }
+
+/* Buttons: 3D press + glow sweep */
+.btn { position: relative; overflow: hidden; transform: translateZ(0); }
+.btn-primary {
+  background: linear-gradient(120deg, #8b7bff, #6c5ce7 40%, #5b8cff 75%, #8b7bff);
+  background-size: 220% 220%;
+  animation: fxGrad 8s ease infinite;
+  box-shadow: 0 14px 34px rgba(108, 92, 231, 0.45), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+}
+.btn-primary:hover::after { transform: translateX(120%); }
+.btn:hover { transform: translateY(-2px) scale(1.02); }
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible {
+  outline: 2px solid #b3a7ff;
+  outline-offset: 3px;
+}
+
+/* Pills and badges: soft glow */
+.pill-measured { box-shadow: 0 0 18px rgba(79, 209, 197, 0.28); }
+.pill-interp { box-shadow: 0 0 18px rgba(255, 184, 107, 0.24); }
+
+/* Track rows in the mood demo lift on hover */
+.track { transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
+.track:hover { transform: translateX(4px); border-color: rgba(139, 123, 255, 0.4); }
+
+/* Journey tabs and steps: depth */
+.journey-tab { transition: transform 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s; }
+.journey-tab:hover { transform: translateY(-2px); }
+.journey-tab.active { box-shadow: 0 10px 26px rgba(108, 92, 231, 0.35); }
+
+/* Scrollbar */
+@supports (scrollbar-color: auto) {
+  html { scrollbar-color: rgba(139, 123, 255, 0.5) rgba(10, 9, 18, 0.9); }
+}
+
+/* Studio overview page cards */
+.info-card {
+  position: relative;
+  background: linear-gradient(165deg, rgba(34, 30, 62, 0.8), rgba(16, 14, 30, 0.9));
+  border: 1px solid rgba(160, 150, 255, 0.22);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+/* Reduced motion: still 3D scene, no autonomous motion. Pointer-driven tilt stays. */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .pitch-card, .interp-card, .pitch-card::before,
+  .hero h1 .grad, .site-nav a.nav-studio, .btn-primary { animation: none !important; }
+  .btn:hover, .track:hover, .journey-tab:hover { transform: none; }
+}
+
+/* Touch devices: no tilt or hover-only effects */
+@media (hover: none) {
+  .fx-tilt:hover { transform: none; box-shadow: none; border-color: var(--border); }
+  .fx-tilt::after { display: none; }
+  .btn:hover { transform: none; }
+}

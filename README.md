@@ -13,8 +13,8 @@ Presented by **Haripriya Dasaram** (25R11D5801) · Guide: **Dr. K Kamakshaiah**
 | `app_core/` | Analysis pipeline, recommender, symbolic generator |
 | `musicai_input/` | Provided input module copied from the ZIP (MIT): quality gate, trackers, metrics, licence gate, benchmark |
 | `assets/` | The two project PDFs |
-| `scripts/` | `smoke_test.py`, `api_test.py`, `run_experiments.py`, `run_audio_experiment.py`, `score_vocadito.py`, `compare_trackers.py`, `compare_trackers_synthetic.py`, `make_test_takes.py`, `make_guide.py`, `convert_to_wav.py` |
-| `results/` | Experiment outputs used in the paper draft (synthetic checks, `audio_experiment/`, `vocadito_accuracy/`, `tracker_comparison/`, `tracker_comparison_synthetic/`) |
+| `scripts/` | `smoke_test.py`, `api_test.py`, `run_experiments.py`, `run_audio_experiment.py`, `score_vocadito.py`, `compare_trackers.py`, `compare_trackers_synthetic.py`, `tune_voicing_thresholds.py`, `make_test_takes.py`, `make_guide.py`, `convert_to_wav.py` |
+| `results/` | Experiment outputs used in the paper draft (synthetic checks, `audio_experiment/`, `vocadito_accuracy/`, `tracker_comparison/`, `tracker_comparison_synthetic/`, `tracker_tuning/`) |
 | `paper/MUSIC-AI-paper-draft.md` | Paper draft with real results, limitations, and a pre-submission checklist |
 | `data/` | Runtime data and recordings: per-browser profiles (`profiles/<id>.json`), generated WAV/MIDI outputs, test takes, own recordings (`recordings/`), and a local copy of vocadito (`vocadito/`); not served as source |
 | `requirements.txt` | Python packages needed by the server and scripts (`numpy`, `pandas`, `scipy`) |
@@ -97,7 +97,7 @@ To test without a microphone, open the Studio and press **Use demo take**.
 - Onset detection, timing-offset measurement, and teacher review/annotation tools.
 - Neural music generation (Music Transformer / audio models). The Studio uses a **rule-based symbolic composer** as an honest baseline.
 - Licensed music catalog and streaming. The recommender uses an **18-track fictional descriptor catalog**.
-- Live pYIN and CREPE in the Studio. Both trackers were scored offline against vocadito (Section "Three-tracker comparison" below) and on synthetic tones (Section "Synthetic pitch-benchmark comparison" below), but the server installs only `numpy`, `pandas`, and `scipy`; it does not install `librosa`, `torch`, or `torchcrepe`.
+- Live pYIN and CREPE in the Studio. Both trackers were scored offline against vocadito (Section "Three-tracker comparison" below) and on synthetic tones (Section "Synthetic pitch-benchmark comparison" below), and their voicing thresholds were tuned on a dev/test split (Section "Voicing-threshold tuning" below), but the server installs only `numpy`, `pandas`, and `scipy`; it does not install `librosa`, `torch`, or `torchcrepe`.
 - Voice cloning (excluded by design).
 - Precision@K / Recall@K / NDCG and listening studies (need a licensed catalog and users).
 - User accounts or login. Profiles use anonymous browser cookies. Rate limits are simple in-memory per-client counters, not account-based quotas or full abuse protection.
@@ -114,6 +114,7 @@ python scripts/run_audio_experiment.py --input data/vocadito/vocadito/Audio   # 
 python scripts/score_vocadito.py      # YIN accuracy vs vocadito F0 and note annotations
 python scripts/compare_trackers.py    # YIN, pYIN, CREPE on the same 40 excerpts, with splits (needs librosa, torch, torchcrepe in a separate environment; --from-json rebuilds the report without rerunning)
 python scripts/compare_trackers_synthetic.py  # YIN, pYIN, CREPE on the synthetic pitch data at five noise levels (same libraries)
+python scripts/tune_voicing_thresholds.py  # pYIN/CREPE voicing thresholds on a singer-level dev/test split (same libraries; --reuse-raw reuses cached raw outputs)
 cd ../musicai-input/musicai-input && PYTHONPATH=src python -m unittest discover -s tests
 ```
 
@@ -216,6 +217,23 @@ The report also gives 95% confidence intervals over the 20 samples, paired diffe
 
 Short reading: on clean and mildly noisy tones all three trackers are close, and YIN is the fastest. YIN fails at 5 dB SNR, while pYIN and CREPE hold their raw pitch accuracy. pYIN and CREPE mark more unvoiced frames as voiced (higher false alarm). This is a plumbing check of the comparison code, not evidence about real singing.
 
+## Voicing-threshold tuning (pYIN, CREPE)
+
+`python scripts/tune_voicing_thresholds.py` tunes one voicing threshold per tracker on a singer-level dev/test split of the 40 vocadito excerpts: odd singer numbers (15 singers, 22 excerpts) are the dev split, and even singer numbers (14 singers, 18 excerpts) are the test split. No singer is in both splits. pYIN is voiced when `voiced_prob ≥ threshold` (default: HMM voiced flag); CREPE is voiced when the median-filtered periodicity is ≥ threshold (default 0.21; the −60 dBFS silence gate is unchanged). On the dev split only, the script selects the threshold with the highest mean overall accuracy. Output is in `results/tracker_tuning/report.md` and `report.json`; it is kept in the project folder, not in this release bundle.
+
+Selected on dev: pYIN `voiced_prob ≥ 0.05`; CREPE `periodicity ≥ 0.69`. On the held-out test split (18 excerpts, 14 singers):
+
+| Measure (test split) | YIN | pYIN default | pYIN tuned | CREPE default | CREPE tuned |
+|---|---|---|---|---|---|
+| Raw pitch accuracy (RPA, ±50 cents) | 0.853 | 0.923 | 0.876 | 0.980 | 0.937 |
+| Voicing recall | 0.886 | 0.992 | 0.921 | 0.995 | 0.943 |
+| Voicing false alarm | 0.074 | 0.498 | 0.203 | 0.332 | 0.104 |
+| Overall accuracy | 0.877 | 0.785 | 0.849 | 0.879 | 0.925 |
+
+Paired differences on the test split (tuned − default, 18 excerpts): voicing false alarm −0.295 [−0.363, −0.233] for pYIN and −0.228 [−0.269, −0.189] for CREPE; RPA −0.047 and −0.043; overall accuracy +0.064 [0.047, 0.081] and +0.046 [0.029, 0.062]. Tuned CREPE is above YIN on the test split for RPA (+0.084 [0.052, 0.120]) and overall accuracy (+0.048 [0.027, 0.072]); tuned pYIN stays below YIN on overall accuracy (−0.028 [−0.049, −0.004]).
+
+This is a small split (18 test excerpts from 14 singers) and the thresholds are fixed by one dev selection without cross-validation. The raw tracker outputs are cached in `results/tracker_tuning/raw/`; after the first run, add `--reuse-raw` to rebuild the report without running pYIN and CREPE again. The script needs the same extra packages (`librosa`, `torch`, `torchcrepe`) in a separate environment.
+
 ## Real-recording experiment (your own WAV files)
 
 To record your own consented takes, follow the kit in `data/recordings/README.md`:
@@ -279,7 +297,7 @@ Render runs the Python server for free (no card). Free instances have 512 MB RAM
 ## Before you submit or publish
 
 1. Read `paper/MUSIC-AI-paper-draft.md` — it has a checklist at the end.
-2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). The synthetic three-tracker results are in `results/tracker_comparison_synthetic/`. Next: tune the voicing decisions on a dev/test split, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
+2. Real-audio results on vocadito (CC BY 4.0) are in `results/audio_experiment/`, YIN accuracy is in `results/vocadito_accuracy/`, and the YIN/pYIN/CREPE comparison with per-singer and per-language splits is in `results/tracker_comparison/` (RPA 0.876, 0.927, 0.982 at ±50 cents). The synthetic three-tracker results are in `results/tracker_comparison_synthetic/`. Voicing-threshold tuning on a singer-level dev/test split is in `results/tracker_tuning/` (test false alarm 0.498 to 0.203 for pYIN, 0.332 to 0.104 for CREPE). Next: test the tuned thresholds on more singers, and add your own consented takes if allowed. Synthetic results alone are not enough for a paper.
 3. Ask your guide (Dr. K Kamakshaiah) and the college for ethics/legal clearance for any voice recordings.
 4. Citations in the paper draft were checked against publisher and proceedings pages on 29 December 2026. Add newer work if your guide recommends it, and follow the target venue's template.
 5. I can write and run code, but I cannot submit or publish the paper for you. Publication needs peer review.
